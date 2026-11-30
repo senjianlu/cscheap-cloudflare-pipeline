@@ -8,8 +8,8 @@
 |---|---|---|
 | 内容契约 | **已实现(v1)** | 公共信封、类型注册表、正文 AST、D1 表结构、R2 路径、体积上限;见 [contract.md](contract.md) |
 | 命令行:校验与编译 | **已实现** | `validate`、`build`,产出版本包;见 [pipeline.md](pipeline.md) |
-| 命令行:发布、回滚、清理 | 尚未实现 | 后续任务;以版本包为唯一输入,规则见 [publishing.md](publishing.md) |
-| 可复用 GitHub 工作流 | 尚未实现 | 后续任务 |
+| 命令行:迁移、发布、回滚 | 已实现 | 以版本包为唯一输入,规则见 [publishing.md](publishing.md);清理旧版本尚未实现 |
+| 可复用 GitHub 工作流 | 已实现 | `.github/workflows/publish.yml`;接入方式见 [usage.md](usage.md) |
 
 本仓不部署任何服务,也不持有任何使用方的取值:仓库名、域名、资源名、语言、频道一律来自使用方的 `site.json`
 与工作流输入。
@@ -20,7 +20,7 @@
 内容仓(Git)                    本仓                               Cloudflare             渲染端
 item.json + <locale>.mdx  ─┐   契约(contract/)                    D1:版本化的各表   ◄──  只读;先取频道指针,
 taxonomy / redirects /     ├─► 校验 → 编译 → 版本包 → 写入 → 切指针 ► R2:内容寻址的资源      其后查询都带 release_id
-navigation / site.json    ─┘   (前三步已实现,后两步尚未实现)          与版本清单
+navigation / site.json    ─┘   (五步均已实现)          与版本清单
         ▲                           ▲                                                          ▲
         └── JSON Schema(编辑器) ───┴────────── 同一 tag 的契约类型与 Zod schema ───────────────┘
 ```

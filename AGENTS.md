@@ -63,7 +63,7 @@ cscheap-cloudflare-pipeline:把 Git 仓库里的结构化内容(MDX 正文 + JSO
 
 ## 目录约定
 
-单一可分发单元,取扁平根布局。下表是承重目录(`publish/` 与可复用工作流尚未实现);系统形态见 docs/architecture/README.md。
+单一可分发单元,取扁平根布局。下表是承重目录;系统形态见 docs/architecture/README.md。
 
 仓库根:
 
