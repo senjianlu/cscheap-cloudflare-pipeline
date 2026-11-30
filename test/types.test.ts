@@ -1,15 +1,20 @@
 // TC-03:类型注册表与各类型 data 的单测。
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
+  EVENT_KINDS,
   GIT_TYPE_KEYS,
   GLOBAL_REF_PATTERN,
+  GUIDE_KINDS,
   GlobalRef,
   type Item,
   type ItemOf,
   SYNC_TYPE_KEYS,
   TYPE_REGISTRY,
+  assetFieldsOf,
   bodyModeOf,
+  parseAssetSource,
   parseGlobalRef,
+  toEntryRow,
 } from '../contract/index.ts';
 import { TYPE_CASES } from './fixtures/cases.ts';
 import { validItem, withValue } from './fixtures/samples.ts';
@@ -114,6 +119,122 @@ describe('各类型字段的同字段正反值', () => {
     expectAccepted(contract.item, withHero('https://cdn.example.com/hero.webp'));
     expectRejectedAt(contract.item, withHero('../hero.webp'), ['data', 'heroImage']);
     expectRejectedAt(contract.item, withHero('https://other.example.org/hero.webp'), ['data', 'heroImage']);
+  });
+
+  it.each(EVENT_KINDS)('wiki.event 的 eventKind 接受枚举内的取值 %s', (kind) => {
+    expectAccepted(contract.item, withValue(validItem('wiki.event'), ['data', 'eventKind'], kind));
+  });
+
+  it.each(['case-release', 'market-rule', 'Update', 'updates', ''])(
+    'wiki.event 的 eventKind 拒绝枚举外的取值 %j',
+    (kind) => {
+      expectRejectedAt(contract.item, withValue(validItem('wiki.event'), ['data', 'eventKind'], kind), [
+        'data',
+        'eventKind',
+      ]);
+    },
+  );
+
+  it.each(GUIDE_KINDS)('wiki.guide 的 guideKind 接受枚举内的取值 %s', (kind) => {
+    expectAccepted(contract.item, withValue(validItem('wiki.guide'), ['data', 'guideKind'], kind));
+  });
+
+  it.each(['faq', 'how-to', 'Guide', ''])('wiki.guide 的 guideKind 拒绝枚举外的取值 %j', (kind) => {
+    expectRejectedAt(contract.item, withValue(validItem('wiki.guide'), ['data', 'guideKind'], kind), [
+      'data',
+      'guideKind',
+    ]);
+  });
+
+  it('枚举的取值与方案一致', () => {
+    expect(EVENT_KINDS).toEqual(['update', 'release', 'operation', 'tournament', 'rule-change', 'other']);
+    expect(GUIDE_KINDS).toEqual(['guide', 'glossary', 'explainer']);
+  });
+});
+
+describe('资源来源的三种写法', () => {
+  // 资源字段:信封的 icon、seo.ogImage,以及类型在 data 里登记的 heroImage、logo。
+  const fields: [string, (source: string) => unknown, (string | number)[]][] = [
+    [
+      'icon.image',
+      (source) => withValue(validItem('blog.post'), ['icon'], { image: source, width: 16, height: 16 }),
+      ['icon', 'image'],
+    ],
+    ['seo.ogImage', (source) => withValue(validItem('blog.post'), ['seo', 'ogImage'], source), ['seo', 'ogImage']],
+    [
+      'data.heroImage',
+      (source) => withValue(validItem('blog.post'), ['data', 'heroImage'], source),
+      ['data', 'heroImage'],
+    ],
+    ['data.logo', (source) => withValue(validItem('wiki.site'), ['data', 'logo'], source), ['data', 'logo']],
+  ];
+  const accepted = [
+    './logo.png',
+    'logo.png',
+    'images/logo.png',
+    './images/logo.png',
+    '/assets/logo.png',
+    '/assets/brand/logo.png',
+    'https://cdn.example.com/logo.png',
+  ];
+  const rejected = [
+    '../logo.png',
+    './../logo.png',
+    'images/../../logo.png',
+    '/assets/../logo.png',
+    '/logo.png',
+    '/other/logo.png',
+    '/assets/',
+    './',
+    '././logo.png',
+    'https://other.example.org/logo.png',
+    'http://cdn.example.com/logo.png',
+    '',
+  ];
+
+  describe.each(fields)('%s', (_, make, path) => {
+    it.each(accepted)('接受 %s', (source) => {
+      expectAccepted(contract.item, make(source));
+    });
+    it.each(rejected)('拒绝 %j', (source) => {
+      expectRejectedAt(contract.item, make(source), path);
+    });
+  });
+
+  it('拆分资源来源:区分单元相对、仓级与绝对地址', () => {
+    expect(parseAssetSource('./images/logo.png')).toEqual({ kind: 'unit', path: 'images/logo.png' });
+    expect(parseAssetSource('images/logo.png')).toEqual({ kind: 'unit', path: 'images/logo.png' });
+    expect(parseAssetSource('/assets/brand/logo.png')).toEqual({ kind: 'repo', path: 'brand/logo.png' });
+    expect(parseAssetSource('https://cdn.example.com/logo.png')).toEqual({
+      kind: 'absolute',
+      url: 'https://cdn.example.com/logo.png',
+    });
+    for (const source of ['../logo.png', '/logo.png', '/assets/../x.png', '']) {
+      expect(parseAssetSource(source)).toBeUndefined();
+    }
+  });
+
+  it('注册表为类型登记 data 里的资源字段', () => {
+    expect(Object.fromEntries(GIT_TYPE_KEYS.map((key) => [key, assetFieldsOf(key)]))).toEqual({
+      'blog.post': ['heroImage'],
+      'wiki.site': ['logo'],
+      'wiki.event': [],
+      'wiki.guide': [],
+      'docs.page': [],
+      'docs.api': [],
+    });
+  });
+
+  it('发布行:登记的资源字段经资源定稿换成引用,绝对地址原样保留', () => {
+    const resolve = (source: string): string =>
+      `/assets/${'a'.repeat(64)}/${source.slice(source.lastIndexOf('/') + 1)}`;
+    const post = contract.item.parse(withValue(validItem('blog.post'), ['data'], { heroImage: './hero.png' }));
+    expect(toEntryRow('b'.repeat(64), post, resolve).data).toEqual({ heroImage: `/assets/${'a'.repeat(64)}/hero.png` });
+    expect(() => toEntryRow('b'.repeat(64), post)).toThrowError(/资源定稿/);
+    const site = contract.item.parse(
+      withValue(validItem('wiki.site'), ['data', 'logo'], 'https://cdn.example.com/logo.png'),
+    );
+    expect(toEntryRow('b'.repeat(64), site, resolve).data['logo']).toBe('https://cdn.example.com/logo.png');
   });
 });
 

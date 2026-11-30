@@ -1,0 +1,119 @@
+# rawf-evidence v1
+tc: TC-02
+label: r02
+cmd: pnpm exec vitest run test/cli.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 6944ed912eea317bdab7ca5ba23a9fc1315ded7d dirty
+started: 2026-11-30T10:49:43+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/cli.test.ts > validate:合法仓 > 文本模式退出 0,没有错误,过期译文只出现在警告里
+[场景] 合法仓 validate 文本(独立进程) | 命令: validate <合法仓> | 退出码: 0
+
+ ✓ test/cli.test.ts > validate:合法仓 > 文本模式退出 0,没有错误,过期译文只出现在警告里 649ms
+stdout | test/cli.test.ts > validate:合法仓 > --json 退出 0,输出可解析,错误数为 0,警告只有过期译文
+[场景] 合法仓 validate --json(独立进程) | 命令: validate <合法仓> --json | 退出码: 0
+
+ ✓ test/cli.test.ts > validate:合法仓 > --json 退出 0,输出可解析,错误数为 0,警告只有过期译文 665ms
+stdout | test/cli.test.ts > validate:同时含多个错误与一条警告的仓 > 文本与 --json 都退出 1,--json 可解析,两份清单逐条一致
+[场景] 多错误仓 validate 文本(独立进程) | 命令: validate <临时目录> | 退出码: 1
+[场景] 多错误仓 validate --json(独立进程) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/cli.test.ts > validate:同时含多个错误与一条警告的仓 > 文本与 --json 都退出 1,--json 可解析,两份清单逐条一致 1232ms
+stdout | test/cli.test.ts > validate:同时含多个错误与一条警告的仓 > 本进程内调用同一个入口得到相同的退出码与清单
+[场景] 多错误仓 validate --json(进程内) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/cli.test.ts > validate:同时含多个错误与一条警告的仓 > 本进程内调用同一个入口得到相同的退出码与清单
+[场景] 多错误仓 validate --json 复核(独立进程) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/cli.test.ts > validate:同时含多个错误与一条警告的仓 > 本进程内调用同一个入口得到相同的退出码与清单 755ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:缺参数(没有仓目录)
+[场景] 用法错误:缺参数(没有仓目录)(独立进程) | 命令: validate | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:缺参数(没有仓目录) 490ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:缺参数(没有命令)
+[场景] 用法错误:缺参数(没有命令)(独立进程) | 命令:  | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:缺参数(没有命令) 487ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:目录不存在
+[场景] 用法错误:目录不存在(独立进程) | 命令: validate <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:目录不存在 477ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:未知选项
+[场景] 用法错误:未知选项(独立进程) | 命令: validate <合法仓> --fix | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > validate:未知选项 485ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > build:缺参数(没有 --out)
+[场景] 用法错误:build 缺 --out(独立进程) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > build:缺参数(没有 --out) 484ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > build:频道不在 site.json 里
+[场景] 用法错误:build 非法频道(独立进程) | 命令: build <合法仓> --channel staging --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > build:频道不在 site.json 里 606ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > build:提交号不是 40 位小写十六进制(过短)
+[场景] 用法错误:build 非法提交号(过短)(独立进程) | 命令: build <合法仓> --channel production --commit abc123 --out <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > build:提交号不是 40 位小写十六进制(过短) 490ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > build:提交号不是 40 位小写十六进制(含大写)
+[场景] 用法错误:build 非法提交号(含大写)(独立进程) | 命令: build <合法仓> --channel production --commit AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA --out <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > build:提交号不是 40 位小写十六进制(含大写) 503ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > build:提交号不是 40 位小写十六进制(64 位)
+[场景] 用法错误:build 非法提交号(64 位)(独立进程) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > build:提交号不是 40 位小写十六进制(64 位) 513ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > build:输出目录已存在且非空,原有内容不变
+[场景] 用法错误:build 非空输出目录(独立进程) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > build:输出目录已存在且非空,原有内容不变 537ms
+stdout | test/cli.test.ts > 用法错误:退出 2,不写输出 > 对照:输出目录已存在但为空时可以构建
+[场景] 对照:build 空输出目录(独立进程) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/cli.test.ts > 用法错误:退出 2,不写输出 > 对照:输出目录已存在但为空时可以构建 965ms
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > build:--out 指向没有写权限的父目录下的新目录
+[场景] 环境错误:输出目录的父目录不可写(独立进程) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > build:--out 指向没有写权限的父目录下的新目录
+[场景] 环境错误:输出目录的父目录不可写(进程内) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > build:--out 指向没有写权限的父目录下的新目录 1250ms
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > build:写到一半失败时不留下不完整的版本包
+[场景] 环境错误:行文件写不进去(独立进程) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > build:写到一半失败时不留下不完整的版本包
+[场景] 环境错误:空的输出目录不可写(进程内) | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > validate 与 build:仓目录不可读
+[场景] 环境错误:仓目录不可读 → validate(独立进程) | 命令: validate <临时目录> | 退出码: 2
+[场景] 环境错误:仓目录不可读 → build(独立进程) | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 2
+
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > validate 与 build:仓目录不可读
+[场景] 环境错误:仓目录不可读 → validate(进程内) | 命令: validate <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > build:写到一半失败时不留下不完整的版本包 638ms
+ ✓ test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > validate 与 build:仓目录不可读 975ms
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > validate:仓内某个目录或文件不可读
+[场景] 环境错误:单元目录不可读 → validate(独立进程) | 命令: validate <临时目录> | 退出码: 2
+
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > validate:仓内某个目录或文件不可读
+[场景] 环境错误:item.json 不可读 → validate(独立进程) | 命令: validate <临时目录> | 退出码: 2
+
+ ✓ test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > validate:仓内某个目录或文件不可读 1137ms
+stdout | test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > 对照:权限恢复后同一个仓正常校验
+[场景] 对照:权限正常 → validate(独立进程) | 命令: validate <临时目录> | 退出码: 0
+
+ ✓ test/cli.test.ts > 环境错误(文件系统):退出 2,不留输出,不以异常抛给调用方 > 对照:权限恢复后同一个仓正常校验 623ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  10:49:44
+   Duration  14.66s (tests 96%, import 3%, transform 1%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:49:59+09:00
+bytes: 9956

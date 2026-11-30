@@ -19,6 +19,7 @@ import {
 import {
   type ContractContext,
   type DataOf,
+  type AssetSourceScope,
   type GitTypeKey,
   GitTypeKeySchema,
   GlobalRef,
@@ -46,11 +47,11 @@ export const IconName = z.string().min(1).max(64).regex(SLUG_PATTERN, '图标名
 
 const IconDimension = z.number().int().min(1).max(4096);
 
-export function iconImage(ctx?: ContractContext) {
+export function iconImage(ctx?: ContractContext, scope: AssetSourceScope = 'unit') {
   return z
     .strictObject({
-      image: assetSource(ctx),
-      imageDark: assetSource(ctx).optional(),
+      image: assetSource(ctx, scope),
+      imageDark: assetSource(ctx, scope).optional(),
       width: IconDimension.optional(),
       height: IconDimension.optional(),
     })
@@ -70,8 +71,8 @@ export function iconImage(ctx?: ContractContext) {
  * 图标取值:`false` = 不显示;字符串 = Lucide 图标名;对象 = 图片。
  * 字段缺省(undefined)= 使用类型默认图标,由字段的可选性表达,不在本联合内。
  */
-export function iconValue(ctx?: ContractContext) {
-  return z.union([z.literal(false), IconName, iconImage(ctx)]);
+export function iconValue(ctx?: ContractContext, scope: AssetSourceScope = 'unit') {
+  return z.union([z.literal(false), IconName, iconImage(ctx, scope)]);
 }
 
 export type IconValue = z.infer<ReturnType<typeof iconValue>>;

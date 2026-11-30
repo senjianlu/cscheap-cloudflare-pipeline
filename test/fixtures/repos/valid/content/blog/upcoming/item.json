@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "type": "blog.post",
+  "id": "upcoming",
+  "slug": "upcoming",
+  "stage": "reviewed",
+  "workflow": [
+    {
+      "stage": "draft",
+      "by": "author",
+      "at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "stage": "reviewed",
+      "by": "editor",
+      "at": "2026-01-02T08:30:00.5Z"
+    }
+  ],
+  "authors": [
+    "alice"
+  ],
+  "seo": {
+    "ogImage": "/assets/hero.png"
+  },
+  "data": {}
+}

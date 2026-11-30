@@ -1,0 +1,197 @@
+# rawf-evidence v1
+tc: TC-04
+label: r02
+cmd: pnpm exec vitest run test/validate-cross.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 6944ed912eea317bdab7ca5ba23a9fc1315ded7d dirty
+started: 2026-11-30T10:50:06+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 重复 id
+[场景] 重复 id | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 重复 id 139ms
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 重复 slug
+[场景] 重复 slug | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 词表里没有的作者
+[场景] 词表里没有的作者 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 重复 slug 78ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 词表里没有的作者 65ms
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 词表里没有的分类
+[场景] 词表里没有的分类 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 词表里没有的标签
+[场景] 词表里没有的标签 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 信封 refs 指向不存在的单元(硬引用)
+[场景] 信封 refs 指向不存在的单元(硬引用) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 词表里没有的分类 44ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 词表里没有的标签 42ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 信封 refs 指向不存在的单元(硬引用) 43ms
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 正文链接指向不存在的单元(硬引用)
+[场景] 正文链接指向不存在的单元(硬引用) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 正文 EntityCard 指向不存在的单元(硬引用)
+[场景] 正文 EntityCard 指向不存在的单元(硬引用) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 导航指向不存在的页
+[场景] 导航指向不存在的页 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 正文链接指向不存在的单元(硬引用) 40ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 正文 EntityCard 指向不存在的单元(硬引用) 42ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 导航指向不存在的页 39ms
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 资源文件不存在(信封)
+[场景] 资源文件不存在(信封) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 资源文件不存在(仓级路径)
+[场景] 资源文件不存在(仓级路径) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 资源文件不存在(正文图片)
+[场景] 资源文件不存在(正文图片) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 资源文件不存在(信封) 42ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 资源文件不存在(仓级路径) 44ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 资源文件不存在(正文图片) 46ms
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 扩展名不在白名单
+[场景] 扩展名不在白名单 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 绝对地址的域名不在 assetHosts
+[场景] 绝对地址的域名不在 assetHosts | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 正文图片用绝对地址(域名在白名单内也不允许)
+[场景] 正文图片用绝对地址(域名在白名单内也不允许) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 扩展名不在白名单 39ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 绝对地址的域名不在 assetHosts 49ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 正文图片用绝对地址(域名在白名单内也不允许) 42ms
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 路径含 ..(信封,单元相对)
+[场景] 路径含 ..(信封,单元相对) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 路径含 ..(信封,仓级路径)
+[场景] 路径含 ..(信封,仓级路径) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 路径含 ..(正文图片)
+[场景] 路径含 ..(正文图片) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 路径含 ..(信封,单元相对) 44ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 路径含 ..(信封,仓级路径) 52ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 路径含 ..(正文图片) 34ms
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 导航图标用单元相对写法(不带前缀)
+[场景] 导航图标用单元相对写法(不带前缀) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 导航图标用单元相对写法(./)
+[场景] 导航图标用单元相对写法(./) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 正例 > 指向同步类型的软引用只校验格式:信封、正文、导航里的目标都不必存在
+[场景] 同步类型的软引用 | 命令: validate <临时目录> --json | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 导航图标用单元相对写法(不带前缀) 45ms
+ ✓ test/validate-cross.test.ts > 跨单元的错误变体:每个都退出 1 并定位到出错文件 > 导航图标用单元相对写法(./) 40ms
+ ✓ test/validate-cross.test.ts > 正例 > 指向同步类型的软引用只校验格式:信封、正文、导航里的目标都不必存在 32ms
+stdout | test/validate-cross.test.ts > 正例 > icon 接受 单元相对(./x)
+[场景] icon 用 单元相对(./x) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > icon 接受 单元相对(不带前缀)
+[场景] icon 用 单元相对(不带前缀) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > icon 接受 仓级(/assets/x)
+[场景] icon 用 仓级(/assets/x) | 命令: validate <临时目录> --json | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 正例 > icon 接受 单元相对(./x) 35ms
+ ✓ test/validate-cross.test.ts > 正例 > icon 接受 单元相对(不带前缀) 34ms
+ ✓ test/validate-cross.test.ts > 正例 > icon 接受 仓级(/assets/x) 38ms
+stdout | test/validate-cross.test.ts > 正例 > icon 接受 白名单域名的 https 地址
+[场景] icon 用 白名单域名的 https 地址 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > seo.ogImage 接受 单元相对(./x)
+[场景] seo.ogImage 用 单元相对(./x) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > seo.ogImage 接受 单元相对(不带前缀)
+[场景] seo.ogImage 用 单元相对(不带前缀) | 命令: validate <临时目录> --json | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 正例 > icon 接受 白名单域名的 https 地址 35ms
+ ✓ test/validate-cross.test.ts > 正例 > seo.ogImage 接受 单元相对(./x) 48ms
+ ✓ test/validate-cross.test.ts > 正例 > seo.ogImage 接受 单元相对(不带前缀) 40ms
+stdout | test/validate-cross.test.ts > 正例 > seo.ogImage 接受 仓级(/assets/x)
+[场景] seo.ogImage 用 仓级(/assets/x) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > seo.ogImage 接受 白名单域名的 https 地址
+[场景] seo.ogImage 用 白名单域名的 https 地址 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > data.heroImage 接受 单元相对(./x)
+[场景] data.heroImage 用 单元相对(./x) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > data.heroImage 接受 单元相对(不带前缀)
+[场景] data.heroImage 用 单元相对(不带前缀) | 命令: validate <临时目录> --json | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 正例 > seo.ogImage 接受 仓级(/assets/x) 30ms
+ ✓ test/validate-cross.test.ts > 正例 > seo.ogImage 接受 白名单域名的 https 地址 33ms
+ ✓ test/validate-cross.test.ts > 正例 > data.heroImage 接受 单元相对(./x) 34ms
+ ✓ test/validate-cross.test.ts > 正例 > data.heroImage 接受 单元相对(不带前缀) 30ms
+stdout | test/validate-cross.test.ts > 正例 > data.heroImage 接受 仓级(/assets/x)
+[场景] data.heroImage 用 仓级(/assets/x) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > data.heroImage 接受 白名单域名的 https 地址
+[场景] data.heroImage 用 白名单域名的 https 地址 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > data.logo 接受 单元相对(./x)
+[场景] data.logo 用 单元相对(./x) | 命令: validate <临时目录> --json | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 正例 > data.heroImage 接受 仓级(/assets/x) 32ms
+ ✓ test/validate-cross.test.ts > 正例 > data.heroImage 接受 白名单域名的 https 地址 41ms
+ ✓ test/validate-cross.test.ts > 正例 > data.logo 接受 单元相对(./x) 37ms
+stdout | test/validate-cross.test.ts > 正例 > data.logo 接受 单元相对(不带前缀)
+[场景] data.logo 用 单元相对(不带前缀) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > data.logo 接受 仓级(/assets/x)
+[场景] data.logo 用 仓级(/assets/x) | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > data.logo 接受 白名单域名的 https 地址
+[场景] data.logo 用 白名单域名的 https 地址 | 命令: validate <临时目录> --json | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 正例 > data.logo 接受 单元相对(不带前缀) 40ms
+ ✓ test/validate-cross.test.ts > 正例 > data.logo 接受 仓级(/assets/x) 34ms
+ ✓ test/validate-cross.test.ts > 正例 > data.logo 接受 白名单域名的 https 地址 33ms
+stdout | test/validate-cross.test.ts > 正例 > 导航图标接受仓级路径
+[场景] 导航图标用仓级路径 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 正例 > 导航图标接受白名单域名的 https 地址
+[场景] 导航图标用白名单域名的 https 地址 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 父子都进版本包,各自的资源相对各自的单元目录解析,互不串
+[场景] 嵌套单元 → validate | 命令: validate <临时目录> --json | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 正例 > 导航图标接受仓级路径 32ms
+ ✓ test/validate-cross.test.ts > 正例 > 导航图标接受白名单域名的 https 地址 36ms
+stdout | test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 父子都进版本包,各自的资源相对各自的单元目录解析,互不串
+[场景] 嵌套单元 → build production | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 父子都进版本包,各自的资源相对各自的单元目录解析,互不串 366ms
+stdout | test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 更深一层(父单元的资源子目录里还有单元)同样被发现
+[场景] 三层嵌套 → build production | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 子单元的目录不属于父单元:父单元引用其中的文件被拒
+[场景] 父单元引用子单元目录里的文件 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 嵌套的单元同样受校验:子单元的错误被报出
+[场景] 子单元缺必填 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 更深一层(父单元的资源子目录里还有单元)同样被发现 59ms
+ ✓ test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 子单元的目录不属于父单元:父单元引用其中的文件被拒 40ms
+ ✓ test/validate-cross.test.ts > 嵌套单元:content/ 下含 item.json 的目录都是单元,子目录里的也是 > 嵌套的单元同样受校验:子单元的错误被报出 31ms
+
+ Test Files  1 passed (1)
+      Tests  43 passed (43)
+   Start at  10:50:07
+   Duration  2.91s (tests 82%, import 15%, transform 3%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:50:10+09:00
+bytes: 15893

@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- AI 工作流模板由 1.4.0 升级到 1.6.0(评审只拦产品缺陷与设计错误、结论由脚本推导、证据由机器核验;plan 评审默认上限 5 → 3 轮;
+  可按任务指定评审模型);项目定制已重新套用。
+
 ### Added
 
 - 采用 ai-workflow-template 1.4.0,并按「Node 命令行 + 契约库」栈定制:AGENTS.md 技术栈与目录约定、
@@ -19,4 +24,29 @@
 - 工程骨架与本仓 CI:lint、类型检查、测试、JSON Schema 漂移检查;消费侧冒烟脚本。
 - 文档:`docs/architecture/` 的 overview、contract、publishing、usage;项目决策 0002、0003。
 
-尚未实现:校验命令行、MDX 编译、发布 / 回滚 / 清理、可复用工作流。首批使用方接入前不打 tag。
+- 校验与编译的命令行 `content-pipeline`(`validate/`、`compile/`、`bundle/`、`cli.ts`、`config.ts`):
+  - `validate <仓目录> [--json]`:单文件、单元内、跨单元与按频道的检查,给出带文件位置的错误与警告清单;
+  - `build <仓目录> --channel --commit --out`:校验通过后把 MDX 编译为 AST(默认拒绝未登记的语法与组件、
+    编译期双主题高亮、资源定稿、svg 检查),写出自包含的版本包;同一输入的输出逐字节相同。
+- 版本包接口 `contract/bundle.ts`:清单、包内行的 schema(由既有行 schema 派生,省略 `release_id`)、
+  `releaseId` 算法与读包时的核对函数 `verifyBundle`;项目决策 0004。
+- 模板:`blog.post` 的占位分享图、示例 `templates/site.json`。
+- CI 增加消费侧冒烟(在独立安装的项目里运行命令行)。文档新增 `docs/architecture/pipeline.md`。
+
+### Changed
+
+契约 v1 的接受范围有以下调整(尚无使用方接入、未打 tag,`CONTRACT_VERSION` 不变):
+
+- **资源来源的写法**:`./x` 或不带前缀的相对路径 = 相对所在单元目录;`/assets/x` = 仓根的 `assets/`;
+  或白名单域名的 `https` 地址。`navigation.json` 的图标只接受后两种。此前只接受不带前缀的相对路径与 `https` 地址。
+- 类型注册表为类型登记 `data` 里的资源字段(`blog.post.heroImage`、`wiki.site.logo`);`toEntryRow` 把它们换成
+  定稿后的引用(此前 `data` 原样写入)。
+- `wiki.site` 的 `l10n` 登记 `tagline`。
+- `wiki.event.eventKind` 收紧为枚举(update / release / operation / tournament / rule-change / other),
+  `wiki.guide.guideKind` 收紧为枚举(guide / glossary / explainer);此前是任意 slug。
+- `releases.created_at`、`channel_pointers.activated_at` 的行 schema 只接受规范化的定宽 UTC 写法。
+- `checkSize` 增加 `body`(单个正文文件,512 KiB)与 `asset`(单个资源文件,5 MiB)。
+- `urlPattern` 必须含 `{locale}`(此前只要求含 `{slug}` 或 `{id}`)。
+- 包的构建产物改为 `dist/contract/…` 加命令行 `dist/cli.js`;包根导出的内容不变。`engines.node` 改为 `>=22.18`。
+
+尚未实现:发布(写入 D1 / R2、切换指针)/ 回滚 / 清理、可复用工作流、从接口描述生成页面。首批使用方接入前不打 tag。

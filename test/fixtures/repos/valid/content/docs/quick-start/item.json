@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "quick-start",
+  "slug": "quick-start",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "draft",
+      "by": "author",
+      "at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "stage": "reviewed",
+      "by": "editor",
+      "at": "2026-01-02T08:30:00.5Z"
+    },
+    {
+      "stage": "published",
+      "by": "editor",
+      "at": "2026-01-03T00:00:00Z"
+    }
+  ],
+  "data": {
+    "kind": "tutorial"
+  }
+}

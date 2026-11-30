@@ -160,13 +160,28 @@ describe('frontmatter:主稿与译文', () => {
     expectRejectedAt(main, { ...mainFrontmatter(), sourceDigest: DIGEST_A }, ['sourceDigest']);
   });
 
-  it('l10n 按类型声明的结构校验:首版没有类型声明键,任何键都被拒', () => {
+  it('l10n 按类型声明的结构校验:wiki.site 登记了 tagline,其余类型没有登记任何键', () => {
     for (const type of GIT_TYPES) {
       if (type === 'docs.api') continue;
       const schema = contract.frontmatter(type, 'en');
       expectAccepted(schema, { ...mainFrontmatter(), l10n: {} });
-      expectRejectedAt(schema, { ...mainFrontmatter(), l10n: { tagline: 'x' } }, ['l10n']);
+      // 未登记的键对任何类型都不合法。
+      expectRejectedAt(schema, { ...mainFrontmatter(), l10n: { slogan: 'x' } }, ['l10n']);
+      if (type === 'wiki.site') {
+        expectAccepted(schema, { ...mainFrontmatter(), l10n: { tagline: 'Trade with confidence.' } });
+        expectRejectedAt(schema, { ...mainFrontmatter(), l10n: { tagline: 'x', slogan: 'y' } }, ['l10n']);
+        expectRejectedAt(schema, { ...mainFrontmatter(), l10n: { tagline: '' } }, ['l10n', 'tagline']);
+        expectRejectedAt(schema, { ...mainFrontmatter(), l10n: { tagline: 'x'.repeat(501) } }, ['l10n', 'tagline']);
+      } else {
+        expectRejectedAt(schema, { ...mainFrontmatter(), l10n: { tagline: 'x' } }, ['l10n']);
+      }
     }
+    // 译文同样按类型校验。
+    expectAccepted(contract.frontmatter('wiki.site', 'fr'), {
+      ...mainFrontmatter(),
+      sourceDigest: DIGEST_A,
+      l10n: { tagline: 'Échangez en confiance.' },
+    });
     // 不指定类型(生成 JSON Schema 用)时只约束为短文本字典。
     expectAccepted(frontmatterSchema(), { ...mainFrontmatter(), l10n: { tagline: 'Short text.' } });
     expectRejectedAt(frontmatterSchema(), { ...mainFrontmatter(), l10n: { tagline: 1 } }, ['l10n', 'tagline']);

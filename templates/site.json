@@ -1,0 +1,49 @@
+{
+  "source": "example",
+  "locales": [
+    "en",
+    "fr"
+  ],
+  "defaultLocale": "en",
+  "channels": {
+    "preview": [
+      "reviewed",
+      "published"
+    ],
+    "production": [
+      "published"
+    ]
+  },
+  "actors": [
+    "author",
+    "editor"
+  ],
+  "types": {
+    "blog.post": {
+      "urlPattern": "/{locale}/blog/{slug}"
+    },
+    "wiki.site": {
+      "urlPattern": "/{locale}/sites/{slug}"
+    },
+    "wiki.event": {
+      "urlPattern": "/{locale}/events/{slug}"
+    },
+    "wiki.guide": {
+      "urlPattern": "/{locale}/guides/{slug}"
+    },
+    "docs.page": {
+      "urlPattern": "/{locale}/docs/{slug}"
+    },
+    "docs.api": {
+      "urlPattern": "/{locale}/docs/api/{id}"
+    }
+  },
+  "assetHosts": [
+    "cdn.example.com"
+  ],
+  "specs": {
+    "public-api": {
+      "en": "specs/public-api.en.json"
+    }
+  }
+}

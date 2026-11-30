@@ -110,13 +110,14 @@ describe('迁移:写入一版含全部映射字段的数据并读回', () => {
 
     // 1. 资源定稿:相对路径 → 内容寻址的引用。
     const assets = await Promise.all(
-      ['og.png', 'icon.svg', 'nav-dark.png'].map((name) =>
+      ['og.png', 'icon.svg', 'nav-dark.png', 'hero.webp'].map((name) =>
         finalizeAsset({ name, bytes: new TextEncoder().encode(`bytes of ${name}`) }),
       ),
     );
     assetRefs = Object.fromEntries(assets.map((asset) => [asset.name, asset.ref]));
     const resolve = (path: string): string => {
-      const ref = assetRefs[path];
+      // 资源来源可以带 ./ 或 /assets/ 前缀;这里的样本都按文件名定稿。
+      const ref = assetRefs[path.slice(path.lastIndexOf('/') + 1)];
       if (ref === undefined) throw new Error(`未定稿的资源:${path}`);
       return ref;
     };
@@ -191,7 +192,7 @@ describe('迁移:写入一版含全部映射字段的数据并读回', () => {
       expected,
       assets_verified: 0,
       site: contract.snapshot(),
-      created_at: '2026-03-01T00:00:00Z',
+      created_at: '2026-03-01T00:00:00.000000000Z',
     });
     for (const [table, tableRows] of Object.entries(rows)) {
       for (const row of tableRows) expect(await db.insert(table as keyof typeof rows, row)).toBe(1);
@@ -218,7 +219,7 @@ describe('迁移:写入一版含全部映射字段的数据并读回', () => {
         types: contract.site.types,
         assetHosts: ['cdn.example.com'],
       },
-      created_at: '2026-03-01T00:00:00Z',
+      created_at: '2026-03-01T00:00:00.000000000Z',
     });
     expect(SiteSnapshot.parse(parsed.site)).toEqual(contract.snapshot());
     expect(manifestKey(parsed.source, parsed.release_id)).toBe(`example/releases/${releaseId}/manifest.json`);
@@ -257,8 +258,8 @@ describe('迁移:写入一版含全部映射字段的数据并读回', () => {
         height: 32,
       },
     });
-    // data 原样写入。
-    expect(json(row?.['data'])).toEqual({ series: 'market-basics', heroImage: 'hero.webp' });
+    // data 里登记的资源字段换成定稿后的引用,其余字段原样写入。
+    expect(json(row?.['data'])).toEqual({ series: 'market-basics', heroImage: assetRefs['hero.webp'] });
     // stage、workflow、schemaVersion 不发布。
     expect(Object.keys(row ?? {}).sort()).toEqual([...TABLES.entries.columns].sort());
     expect(String(row?.['meta'])).not.toContain('workflow');
@@ -397,12 +398,12 @@ describe('迁移:写入一版含全部映射字段的数据并读回', () => {
       'SELECT sha256, name, mime, size FROM release_assets WHERE release_id = ?1 ORDER BY name',
       releaseId,
     );
-    expect(assets.map((asset) => asset.name)).toEqual(['icon.svg', 'nav-dark.png', 'og.png']);
+    expect(assets.map((asset) => asset.name)).toEqual(['hero.webp', 'icon.svg', 'nav-dark.png', 'og.png']);
     for (const asset of assets) {
       expect(`/assets/${asset.sha256}/${asset.name}`).toBe(assetRefs[asset.name]);
       expect(asset.size).toBe(`bytes of ${asset.name}`.length);
     }
-    expect(assets.map((asset) => asset.mime)).toEqual(['image/svg+xml', 'image/png', 'image/png']);
+    expect(assets.map((asset) => asset.mime)).toEqual(['image/webp', 'image/svg+xml', 'image/png', 'image/png']);
 
     const object = await db.first<{ kind: string; size: number; body: string }>(
       'SELECT kind, size, body FROM objects WHERE sha256 = ?1',
@@ -462,7 +463,7 @@ describe('迁移:发布时间规范化后,按文本排序即按时间排序', ()
       expected: { entries: INPUTS.length },
       assets_verified: 0,
       site: contract.snapshot(),
-      created_at: '2026-03-01T00:00:00Z',
+      created_at: '2026-03-01T00:00:00.000000000Z',
     });
     // 打乱插入顺序;t0–t9 走 publishedAt,另加一条 publishedAt 缺省、取 workflow 时间的条目。
     for (const index of [5, 0, 8, 2, 9, 4, 1, 7, 3, 6]) {

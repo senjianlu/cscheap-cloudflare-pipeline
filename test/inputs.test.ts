@@ -74,7 +74,12 @@ describe('仓级输入 → 发布行', () => {
 
   it('导航按语言各出一行,标题缺译文时回退到 defaultLocale', () => {
     const navigation = contract.navigation.parse(find('导航:分组带四种图标形态'));
-    const rows = toNavRows(DIGEST_A, navigation, contract.site, (source) => `/assets/${DIGEST_A}/${source}`);
+    const rows = toNavRows(
+      DIGEST_A,
+      navigation,
+      contract.site,
+      (source) => `/assets/${DIGEST_A}/${source.slice(source.lastIndexOf('/') + 1)}`,
+    );
     expect(rows.map((row) => row.locale)).toEqual(['en', 'fr']);
     expect(rows[1]?.tree.map((group) => group.title)).toEqual([
       'Par défaut',

@@ -1,0 +1,203 @@
+# rawf-evidence v1
+tc: TC-07
+label: final
+cmd: pnpm exec vitest run test/compile-reject.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 9e3fb884cee03d0febd14ea7a5a9082366909478 dirty
+started: 2026-11-30T10:34:41+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > import
+[场景] 拒绝:import → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > import
+[场景] 拒绝:import → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > import 204ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > export
+[场景] 拒绝:export → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > export
+[场景] 拒绝:export → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > {表达式}(独占一行)
+[场景] 拒绝:{表达式}(独占一行) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > {表达式}(独占一行)
+[场景] 拒绝:{表达式}(独占一行) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > export 97ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > {表达式}(独占一行) 89ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > {表达式}(行内)
+[场景] 拒绝:{表达式}(行内) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > {表达式}(行内)
+[场景] 拒绝:{表达式}(行内) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 未登记的组件
+[场景] 拒绝:未登记的组件 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 未登记的组件
+[场景] 拒绝:未登记的组件 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > {表达式}(行内) 97ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 未登记的组件 96ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件带未登记的属性
+[场景] 拒绝:组件带未登记的属性 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件带未登记的属性
+[场景] 拒绝:组件带未登记的属性 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件属性是表达式
+[场景] 拒绝:组件属性是表达式 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件属性是表达式
+[场景] 拒绝:组件属性是表达式 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 组件带未登记的属性 75ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 组件属性是表达式 75ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件用展开属性
+[场景] 拒绝:组件用展开属性 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件用展开属性
+[场景] 拒绝:组件用展开属性 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件属性取值不合法
+[场景] 拒绝:组件属性取值不合法 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 组件属性取值不合法
+[场景] 拒绝:组件属性取值不合法 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 组件用展开属性 75ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 组件属性取值不合法 78ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 不允许子节点的组件带了子节点
+[场景] 拒绝:不允许子节点的组件带了子节点 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 不允许子节点的组件带了子节点
+[场景] 拒绝:不允许子节点的组件带了子节点 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(块级标签)
+[场景] 拒绝:原始 HTML(块级标签) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(块级标签)
+[场景] 拒绝:原始 HTML(块级标签) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 不允许子节点的组件带了子节点 76ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(块级标签) 64ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(行内标签)
+[场景] 拒绝:原始 HTML(行内标签) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(行内标签)
+[场景] 拒绝:原始 HTML(行内标签) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(未闭合的标签)
+[场景] 拒绝:原始 HTML(未闭合的标签) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(未闭合的标签)
+[场景] 拒绝:原始 HTML(未闭合的标签) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(行内标签) 73ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(未闭合的标签) 68ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(注释)
+[场景] 拒绝:原始 HTML(注释) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(注释)
+[场景] 拒绝:原始 HTML(注释) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 裸相对链接(相对路径)
+[场景] 拒绝:裸相对链接(相对路径) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 裸相对链接(相对路径)
+[场景] 拒绝:裸相对链接(相对路径) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 原始 HTML(注释) 93ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 裸相对链接(相对路径) 78ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 裸相对链接(站内绝对路径)
+[场景] 拒绝:裸相对链接(站内绝对路径) → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 裸相对链接(站内绝对路径)
+[场景] 拒绝:裸相对链接(站内绝对路径) → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 其他协议的链接
+[场景] 拒绝:其他协议的链接 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 其他协议的链接
+[场景] 拒绝:其他协议的链接 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 裸相对链接(站内绝对路径) 76ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 其他协议的链接 116ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 一级标题
+[场景] 拒绝:一级标题 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 一级标题
+[场景] 拒绝:一级标题 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 任务列表
+[场景] 拒绝:任务列表 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 任务列表
+[场景] 拒绝:任务列表 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 一级标题 74ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 任务列表 63ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 脚注
+[场景] 拒绝:脚注 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 脚注
+[场景] 拒绝:脚注 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 引用式链接
+[场景] 拒绝:引用式链接 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 引用式链接
+[场景] 拒绝:引用式链接 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 脚注 60ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 引用式链接 77ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 代码块的未知附加信息
+[场景] 拒绝:代码块的未知附加信息 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 代码块的未知附加信息
+[场景] 拒绝:代码块的未知附加信息 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 图片没有替代文本
+[场景] 拒绝:图片没有替代文本 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 图片没有替代文本
+[场景] 拒绝:图片没有替代文本 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 代码块的未知附加信息 60ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 图片没有替代文本 67ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 不合法的实体引用
+[场景] 拒绝:不合法的实体引用 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 不合法的实体引用
+[场景] 拒绝:不合法的实体引用 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 错误在更靠后的行
+[场景] 拒绝:错误在更靠后的行 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 错误在更靠后的行
+[场景] 拒绝:错误在更靠后的行 → validate | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 不合法的实体引用 70ms
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 错误在更靠后的行 57ms
+stdout | test/compile-reject.test.ts > 编译的拒绝情形 > 对照:去掉被拒的写法后同一个仓可以构建
+[场景] 对照:合法正文 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/compile-reject.test.ts > 编译的拒绝情形 > 对照:去掉被拒的写法后同一个仓可以构建 329ms
+ ✓ test/compile-reject.test.ts > 默认拒绝:映射表之外的节点一律报错,不会被静默丢弃 > 被拒的正文不产生任何可用的草稿节点之外的输出 1ms
+ ✓ test/compile-reject.test.ts > 默认拒绝:映射表之外的节点一律报错,不会被静默丢弃 > 行号加上 frontmatter 占用的行数 1ms
+
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  10:34:42
+   Duration  3.16s (tests 81%, import 16%, transform 3%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:34:45+09:00
+bytes: 14839

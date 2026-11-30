@@ -39,3 +39,6 @@ jobs:
       - name: JSON Schema 漂移检查
         run: pnpm run check:schemas
 
+      # 把本仓打包装进独立项目,在其中导入契约并实际运行安装得到的命令行(离线,依赖取自本机 pnpm 仓库)。
+      - name: 消费侧冒烟
+        run: pnpm run smoke:consumer

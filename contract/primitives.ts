@@ -209,6 +209,7 @@ export function utf8Bytes(text: string): Uint8Array {
 // ---- 体积上限(字节;判定为「小于等于」) ----
 
 const KIB = 1024;
+const MIB = 1024 * KIB;
 
 export const SIZE_LIMITS = {
   site: 64 * KIB,
@@ -217,6 +218,10 @@ export const SIZE_LIMITS = {
   taxonomy: 1024 * KIB,
   redirects: 1024 * KIB,
   navigation: 256 * KIB,
+  /** 单个正文文件的原始字节(含 frontmatter)。 */
+  body: 512 * KIB,
+  /** 单个资源文件。 */
+  asset: 5 * MIB,
   page: 256 * KIB,
 } as const;
 

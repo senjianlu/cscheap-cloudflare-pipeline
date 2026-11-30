@@ -18,5 +18,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["contract", "scripts", "test", "vitest.config.ts"]
+  "include": ["contract", "validate", "compile", "bundle", "cli.ts", "config.ts", "scripts", "test", "vitest.config.ts"]
 }

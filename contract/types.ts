@@ -27,19 +27,54 @@ export interface ContractContext {
 export const BODY_MODES = ['required', 'optional', 'none', 'generated'] as const;
 export type BodyMode = (typeof BODY_MODES)[number];
 
-// ---- 资源来源:单元内或仓级资源的相对路径,或域名在 site.assetHosts 内的 https 地址 ----
+// ---- 资源来源 ----
+// 三种写法:`./x` 或不带前缀的相对路径 = 相对所在单元目录;`/assets/x` = 仓根的 assets/ 目录;
+// 或域名在 site.assetHosts 内的 https 地址。任何写法都不允许 `.`(前缀 `./` 除外)或 `..` 段。
 
-const ASSET_SOURCE_PATTERN = new RegExp(`^(?:https:\\/\\/[^\\s/].*|${RELATIVE_PATH_PATTERN.source.slice(1, -1)})$`);
+const RELATIVE_BODY = RELATIVE_PATH_PATTERN.source.slice(1, -1);
+const ABSOLUTE_ASSET = 'https:\\/\\/[^\\s/].*';
+/** 仓级资源来源的前缀。 */
+export const REPO_ASSET_PREFIX = '/assets/';
+const UNIT_ASSET_PREFIX = './';
+
+const ASSET_SOURCE_PATTERNS = {
+  /** 单元内的字段:三种写法都接受。 */
+  unit: new RegExp(`^(?:${ABSOLUTE_ASSET}|(?:\\.\\/|\\/assets\\/)?${RELATIVE_BODY})$`),
+  /** 不属于任何单元的文件(navigation.json):只接受仓级路径与 https 地址。 */
+  repo: new RegExp(`^(?:${ABSOLUTE_ASSET}|\\/assets\\/${RELATIVE_BODY})$`),
+} as const;
+
+export type AssetSourceScope = keyof typeof ASSET_SOURCE_PATTERNS;
 
 export function isAbsoluteAssetSource(value: string): boolean {
   return value.startsWith('https://');
 }
 
-export function assetSource(ctx?: ContractContext) {
+export type ParsedAssetSource =
+  | { readonly kind: 'absolute'; readonly url: string }
+  /** `path` 相对仓根的 assets/ 目录。 */
+  | { readonly kind: 'repo'; readonly path: string }
+  /** `path` 相对所在单元目录。 */
+  | { readonly kind: 'unit'; readonly path: string };
+
+/** 拆分资源来源;写法不合法时返回 undefined。域名是否在白名单内由带上下文的 schema 判定。 */
+export function parseAssetSource(value: string): ParsedAssetSource | undefined {
+  if (!ASSET_SOURCE_PATTERNS.unit.test(value)) return undefined;
+  if (isAbsoluteAssetSource(value)) return { kind: 'absolute', url: value };
+  if (value.startsWith(REPO_ASSET_PREFIX)) return { kind: 'repo', path: value.slice(REPO_ASSET_PREFIX.length) };
+  return { kind: 'unit', path: value.startsWith(UNIT_ASSET_PREFIX) ? value.slice(UNIT_ASSET_PREFIX.length) : value };
+}
+
+export function assetSource(ctx?: ContractContext, scope: AssetSourceScope = 'unit') {
   return z
     .string()
     .max(MAX_URL_LENGTH)
-    .regex(ASSET_SOURCE_PATTERN, '必须是不含 . 或 .. 段的相对路径,或 https 地址')
+    .regex(
+      ASSET_SOURCE_PATTERNS[scope],
+      scope === 'unit'
+        ? '必须是单元内的相对路径(可带 ./)、/assets/ 下的仓级路径或 https 地址,且不含 .. 段'
+        : '必须是 /assets/ 下的仓级路径或 https 地址,且不含 .. 段',
+    )
     .superRefine((value, issue) => {
       if (!isAbsoluteAssetSource(value)) return;
       if (!HttpsUrl.safeParse(value).success) {
@@ -88,10 +123,14 @@ export function wikiSiteData(ctx?: ContractContext) {
   });
 }
 
+/** 取值刻意保持通用;更细的区分用标签。 */
+export const EVENT_KINDS = ['update', 'release', 'operation', 'tournament', 'rule-change', 'other'] as const;
+export const GUIDE_KINDS = ['guide', 'glossary', 'explainer'] as const;
+
 export function wikiEventData() {
   return z
     .strictObject({
-      eventKind: Slug,
+      eventKind: z.enum(EVENT_KINDS),
       startDate: CalendarDate,
       endDate: CalendarDate.optional(),
       datePrecision: z.enum(['day', 'month', 'year']).optional(),
@@ -108,7 +147,7 @@ export function wikiEventData() {
 
 export function wikiGuideData() {
   return z.strictObject({
-    guideKind: Slug,
+    guideKind: z.enum(GUIDE_KINDS),
     difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
     term: ShortText.optional(),
   });
@@ -141,8 +180,11 @@ export function docsApiData(ctx?: ContractContext) {
 
 // ---- 各类型的本地化短文本(frontmatter 的 l10n) ----
 
-/** 首版没有类型声明本地化短文本的键;声明后在这里换成对应的严格对象。 */
+/** 没有声明本地化短文本的类型:只接受空对象。 */
 const NoL10n = z.strictObject({});
+
+/** `wiki.site`:`tagline` 是网站条目的一句话简介。 */
+export const WikiSiteL10n = z.strictObject({ tagline: z.string().min(1).max(500).optional() });
 
 // ---- 注册表 ----
 
@@ -156,6 +198,8 @@ interface GitTypeDef {
   readonly defaultIcon: string;
   readonly data: (ctx?: ContractContext) => z.ZodType;
   readonly l10n: z.ZodType;
+  /** `data` 里取值为资源来源的顶层字段;校验、资源定稿与发布对它们和信封里的资源字段一视同仁。 */
+  readonly assetFields: readonly string[];
 }
 
 interface SyncTypeDef {
@@ -174,6 +218,7 @@ export const TYPE_REGISTRY = {
     defaultIcon: 'newspaper',
     data: blogPostData,
     l10n: NoL10n,
+    assetFields: ['heroImage'],
   },
   'wiki.site': {
     source: 'git',
@@ -181,7 +226,8 @@ export const TYPE_REGISTRY = {
     promote: [],
     defaultIcon: 'globe',
     data: wikiSiteData,
-    l10n: NoL10n,
+    l10n: WikiSiteL10n,
+    assetFields: ['logo'],
   },
   'wiki.event': {
     source: 'git',
@@ -190,6 +236,7 @@ export const TYPE_REGISTRY = {
     defaultIcon: 'calendar',
     data: wikiEventData,
     l10n: NoL10n,
+    assetFields: [],
   },
   'wiki.guide': {
     source: 'git',
@@ -198,6 +245,7 @@ export const TYPE_REGISTRY = {
     defaultIcon: 'book-open',
     data: wikiGuideData,
     l10n: NoL10n,
+    assetFields: [],
   },
   'docs.page': {
     source: 'git',
@@ -206,6 +254,7 @@ export const TYPE_REGISTRY = {
     defaultIcon: 'file-text',
     data: docsPageData,
     l10n: NoL10n,
+    assetFields: [],
   },
   'docs.api': {
     source: 'git',
@@ -214,6 +263,7 @@ export const TYPE_REGISTRY = {
     defaultIcon: 'braces',
     data: docsApiData,
     l10n: NoL10n,
+    assetFields: [],
   },
   item: {
     source: 'sync',
@@ -245,6 +295,11 @@ export type GitTypeEntry<K extends GitTypeKey> = Extract<(typeof TYPE_REGISTRY)[
 export type DataOf<K extends GitTypeKey> = z.infer<ReturnType<GitTypeEntry<K>['data']>>;
 export type L10nOf<K extends GitTypeKey> = z.infer<GitTypeEntry<K>['l10n']>;
 export type PromotedOf<K extends GitTypeKey> = GitTypeEntry<K>['promote'][number];
+
+/** 某个 Git 类型在 `data` 里登记的资源字段。 */
+export function assetFieldsOf(key: GitTypeKey): readonly string[] {
+  return TYPE_REGISTRY[key].assetFields;
+}
 
 /** 取类型的正文模式。 */
 export function bodyModeOf(key: TypeKey): BodyMode {

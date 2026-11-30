@@ -20,6 +20,8 @@ const EXPECTED: Record<SizeKind, number> = {
   taxonomy: 1024 * KIB,
   redirects: 1024 * KIB,
   navigation: 256 * KIB,
+  body: 512 * KIB,
+  asset: 5 * 1024 * KIB,
   page: 256 * KIB,
 };
 

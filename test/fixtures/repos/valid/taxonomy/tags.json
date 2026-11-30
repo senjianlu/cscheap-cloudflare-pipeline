@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "vocabulary": "tags",
+  "terms": {
+    "guide": {
+      "labels": {
+        "en": "Guide"
+      }
+    },
+    "market": {
+      "labels": {
+        "en": "Market",
+        "fr": "Marché"
+      }
+    }
+  }
+}

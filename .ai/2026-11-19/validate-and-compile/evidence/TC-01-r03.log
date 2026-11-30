@@ -1,0 +1,18 @@
+# rawf-evidence v1
+tc: TC-01
+label: r03
+cmd: pnpm run check:static
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 6944ed912eea317bdab7ca5ba23a9fc1315ded7d dirty
+started: 2026-11-30T10:59:12+09:00
+--- output ---
+$ pnpm lint && pnpm typecheck
+$ eslint . && prettier --check "contract/**/*.ts" "validate/**/*.ts" "compile/**/*.ts" "bundle/**/*.ts" "scripts/**/*.ts" "test/**/*.ts" "*.{ts,mjs}" package.json tsconfig.json
+Checking formatting...
+All matched files use Prettier code style!
+$ tsc --noEmit -p tsconfig.json
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:59:38+09:00
+bytes: 305

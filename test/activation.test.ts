@@ -3,15 +3,17 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ACTIVATE_FIRST_SQL,
   CONTRACT_VERSION,
-  type ChannelPointerRow,
+  ChannelPointerRow,
   type ExpectedCounts,
   INSERT_OBJECT_SQL,
   MARK_ASSETS_VERIFIED_SQL,
   MARK_READY_SQL,
   READ_POINTER_SQL,
   ROLLBACK_POINTER_SQL,
+  ReleaseRow,
   SWITCH_POINTER_SQL,
   judgeActivation,
+  normalizeUtc,
   sha256Hex,
 } from '../contract/index.ts';
 import { SITE } from './fixtures/samples.ts';
@@ -72,7 +74,7 @@ async function writeRelease(options: ReleaseOptions): Promise<string> {
     expected,
     assets_verified: 0,
     site: contract.snapshot(),
-    created_at: '2026-03-01T00:00:00Z',
+    created_at: '2026-03-01T00:00:00.000000000Z',
   });
   for (let index = 0; index < entries; index += 1) {
     const id = `entry-${index}`;
@@ -118,10 +120,10 @@ const statusOf = async (releaseId: string) =>
 const pointerOf = (source: string, channel = 'production') =>
   db.first<ChannelPointerRow>(READ_POINTER_SQL, source, channel);
 
-const T1 = '2026-03-01T10:00:00Z';
-const T2 = '2026-03-02T10:00:00Z';
-const T3 = '2026-03-03T10:00:00Z';
-const T4 = '2026-03-04T10:00:00Z';
+const T1 = '2026-03-01T10:00:00.000000000Z';
+const T2 = '2026-03-02T10:00:00.000000000Z';
+const T3 = '2026-03-03T10:00:00.000000000Z';
+const T4 = '2026-03-04T10:00:00.000000000Z';
 
 describe('就绪(§4 第 3 步)', () => {
   it('行数与 expected 不符:不得变为 ready', async () => {
@@ -449,5 +451,61 @@ describe('结果判定', () => {
 
   it('目标不是合法的版本标识时一律拒绝', () => {
     expect(judgeActivation({ changes: 0, target: '', pointer: { current_release: '' } })).toBe('rejected');
+  });
+});
+
+describe('发布侧时间列的写法:与发布时间相同的定宽写法', () => {
+  const release = {
+    release_id: 'a'.repeat(64),
+    source: 'example',
+    channel: 'production',
+    commit_sha: 'c'.repeat(40),
+    contract_version: CONTRACT_VERSION,
+    status: 'writing',
+    expected: {
+      entries: 0,
+      entry_locales: 0,
+      entry_tags: 0,
+      links: 0,
+      redirects: 0,
+      release_assets: 0,
+      taxonomy_terms: 0,
+      nav: 0,
+      objects: 0,
+    },
+    assets_verified: 0,
+    site: contract.snapshot(),
+  };
+  const pointer = { source: 'example', channel: 'production', current_release: 'a'.repeat(64), previous_release: null };
+
+  it.each(['2026-03-01T00:00:00.000000000Z', '2026-03-01T10:20:30.123456789Z'])('定宽写法 %s 被接受', (time) => {
+    expect(ReleaseRow.safeParse({ ...release, created_at: time }).success).toBe(true);
+    expect(ChannelPointerRow.safeParse({ ...pointer, activated_at: time }).success).toBe(true);
+  });
+
+  it.each([
+    '2026-03-01T00:00:00Z',
+    '2026-03-01T00:00:00.5Z',
+    '2026-03-01T00:00:00.000Z',
+    '2026-03-01T00:00:00.0000000000Z',
+    '2026-03-01T00:00:00.000000000+00:00',
+    '2026-02-30T00:00:00.000000000Z',
+  ])('非定宽或不合法的写法 %s 被拒', (time) => {
+    const created = ReleaseRow.safeParse({ ...release, created_at: time });
+    expect(created.success).toBe(false);
+    expect(created.success ? [] : created.error.issues.map((issue) => issue.path.join('.'))).toContain('created_at');
+    const activated = ChannelPointerRow.safeParse({ ...pointer, activated_at: time });
+    expect(activated.success).toBe(false);
+    expect(activated.success ? [] : activated.error.issues.map((issue) => issue.path.join('.'))).toContain(
+      'activated_at',
+    );
+  });
+
+  it('各种合法的 UTC 写法规范化后都被接受,且定宽', () => {
+    for (const time of ['2026-03-01T00:00:00Z', '2026-03-01T00:00:00.5Z', '2026-03-01T00:00:00.123456789Z']) {
+      const normalized = normalizeUtc(time);
+      expect(normalized).toHaveLength(30);
+      expect(ReleaseRow.safeParse({ ...release, created_at: normalized }).success).toBe(true);
+    }
   });
 });

@@ -7,7 +7,8 @@
 | 部分 | 状态 | 说明 |
 |---|---|---|
 | 内容契约 | **已实现(v1)** | 公共信封、类型注册表、正文 AST、D1 表结构、R2 路径、体积上限;见 [contract.md](contract.md) |
-| 命令行(校验、编译、发布、回滚、清理) | 尚未实现 | 后续任务;以本契约为准 |
+| 命令行:校验与编译 | **已实现** | `validate`、`build`,产出版本包;见 [pipeline.md](pipeline.md) |
+| 命令行:发布、回滚、清理 | 尚未实现 | 后续任务;以版本包为唯一输入,规则见 [publishing.md](publishing.md) |
 | 可复用 GitHub 工作流 | 尚未实现 | 后续任务 |
 
 本仓不部署任何服务,也不持有任何使用方的取值:仓库名、域名、资源名、语言、频道一律来自使用方的 `site.json`
@@ -18,8 +19,8 @@
 ```
 内容仓(Git)                    本仓                               Cloudflare             渲染端
 item.json + <locale>.mdx  ─┐   契约(contract/)                    D1:版本化的各表   ◄──  只读;先取频道指针,
-taxonomy / redirects /     ├─► 校验 → 编译为 AST → 写入 → 切指针 ─► R2:内容寻址的资源      其后查询都带 release_id
-navigation / site.json    ─┘   (命令行,尚未实现)                    与版本清单
+taxonomy / redirects /     ├─► 校验 → 编译 → 版本包 → 写入 → 切指针 ► R2:内容寻址的资源      其后查询都带 release_id
+navigation / site.json    ─┘   (前三步已实现,后两步尚未实现)          与版本清单
         ▲                           ▲                                                          ▲
         └── JSON Schema(编辑器) ───┴────────── 同一 tag 的契约类型与 Zod schema ───────────────┘
 ```
@@ -44,19 +45,33 @@ navigation / site.json    ─┘   (命令行,尚未实现)                    �
 | `contract/storage.ts` | R2 路径、MIME 白名单、资源定稿 |
 | `contract/release.ts` | 表名 / 列名常量、行 schema、输入到行的映射、就绪 / 激活 / 切换的 SQL |
 | `contract/limits.ts` | 体积检查入口 |
+| `contract/bundle.ts` | 版本包的形状、`releaseId` 算法、读包时的核对函数 |
 | `contract/index.ts` | 统一导出与 `CONTRACT_VERSION`;包的唯一对外入口 |
 
 契约只有一份:JSON Schema 由 Zod 生成并由 CI 校验未漂移;迁移里的表、列、索引由测试与契约常量逐项核对;
 模板由测试用契约校验;本目录的文档以代码为准。
 
-`contract/` 不依赖 Node 专有模块(摘要用 Web Crypto),可以在渲染端的运行时里直接使用。
+`contract/` 不依赖 Node 专有模块(摘要用 Web Crypto;读版本包经调用方提供的读取器),可以在渲染端的运行时里直接使用。
 
-## 一次发布的数据流(契约层面)
+## 命令行的组成
 
-1. 读 `site.json`,生成带上下文的契约;对每个输入文件先查体积,再解析、校验。
-2. 资源定稿:处理(如 svg 清洗)→ 对处理后的字节取摘要 → 得到 R2 键与引用。
-3. 把 MDX 编译成 AST(只含登记过的节点与组件),连同目录与结构化文本组成页对象,按规范序列化取摘要。
-4. 按 [publishing.md](publishing.md) 的写序写入 R2 与 D1,核对后置为就绪,再用一条带条件的语句切换频道指针。
-5. 渲染端每个请求先取指针,其后所有查询显式带 `release_id`。
+| 目录 | 内容 |
+|---|---|
+| `validate/` | 读仓(符号链接一律拒绝、先查体积再解析)、单元内与跨单元的检查、按频道的检查 |
+| `compile/` | MDX → AST(默认拒绝)、代码高亮、资源定稿与 svg 检查、页对象 |
+| `bundle/` | 频道投影、版本包的组装与写盘 |
+| `cli.ts`、`config.ts` | 命令行入口、`site.json` 的读取 |
 
-第 1–3 步的执行(校验、编译)与第 4 步的执行(发布)都是后续任务;本任务交付的是它们共同依据的形状与规则。
+规则见 [pipeline.md](pipeline.md);为什么用版本包交接见 [决策 0004](../decisions/0004-release-bundle-interface.md)。
+
+## 一次发布的数据流
+
+1. 读 `site.json`,生成带上下文的契约;对每个输入文件先查体积,再解析、校验(公共检查 + 按频道的检查)。
+2. 对目标频道做投影:哪些单元进入频道,导航滤除频道外的条目。
+3. 资源定稿:检查(svg 含禁用内容即拒绝)→ 对字节取摘要 → 得到 R2 键与引用。
+4. 把 MDX 编译成 AST(只含登记过的节点与组件),连同目录与结构化文本组成页对象,按规范序列化取摘要。
+5. 生成各表的行,连同页对象与资源写成**版本包**;`releaseId` 由包的内容与构建参数算出。
+6. 发布方读包并核对,按 [publishing.md](publishing.md) 的写序写入 R2 与 D1,核对后置为就绪,再用一条带条件的语句切换频道指针。
+7. 渲染端每个请求先取指针,其后所有查询显式带 `release_id`。
+
+第 1–5 步由 `validate` / `build` 完成(见 [pipeline.md](pipeline.md));第 6 步(发布)是后续任务。

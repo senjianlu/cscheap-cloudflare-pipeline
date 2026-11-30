@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "type": "blog.post",
+  "id": "hello-world",
+  "slug": "hello-world",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "draft",
+      "by": "author",
+      "at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "stage": "reviewed",
+      "by": "editor",
+      "at": "2026-01-02T08:30:00.5Z"
+    },
+    {
+      "stage": "published",
+      "by": "editor",
+      "at": "2026-01-03T00:00:00Z"
+    }
+  ],
+  "authors": [
+    "alice"
+  ],
+  "category": "news",
+  "tags": [
+    "guide",
+    "market"
+  ],
+  "publishedAt": "2026-01-03T00:00:00Z",
+  "updatedAt": "2026-02-01T12:00:00Z",
+  "sources": [
+    {
+      "kind": "url",
+      "url": "https://example.com/source"
+    }
+  ],
+  "refs": [
+    {
+      "rel": "about",
+      "target": "wiki.site:example-market"
+    },
+    {
+      "rel": "mentions",
+      "target": "item:skins/Example-Item_1"
+    }
+  ],
+  "seo": {
+    "ogImage": "./og.png",
+    "canonical": "/en/blog/hello-world"
+  },
+  "data": {
+    "series": "basics",
+    "heroImage": "/assets/hero.png"
+  }
+}

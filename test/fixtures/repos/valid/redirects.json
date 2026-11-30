@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "redirects": [
+    {
+      "from": "/en/blog/hello",
+      "to": "/en/blog/hello-world",
+      "status": 301,
+      "locale": "en"
+    },
+    {
+      "from": "/old-docs",
+      "to": "/en/docs/quick-start",
+      "status": 308
+    }
+  ]
+}

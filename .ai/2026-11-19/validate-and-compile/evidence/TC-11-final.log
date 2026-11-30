@@ -1,0 +1,74 @@
+# rawf-evidence v1
+tc: TC-11
+label: final
+cmd: pnpm exec vitest run test/bundle.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 9e3fb884cee03d0febd14ea7a5a9082366909478 dirty
+started: 2026-11-30T10:34:53+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/bundle.test.ts
+[场景] 合法仓 → build production | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/bundle.test.ts > 版本包的内容 > 文件齐全:清单、八张表的行文件、正文对象、资源 11ms
+ ✓ test/bundle.test.ts > 版本包的内容 > 清单符合契约,带来源、频道、提交号、契约版本与 site 快照 5ms
+ ✓ test/bundle.test.ts > 版本包的内容 > 每行通过包内行 schema 且不含 release_id;补入 releaseId 后通过契约既有的行 schema 20ms
+ ✓ test/bundle.test.ts > 版本包的内容 > expected 等于实际计数;assets/ 文件数等于 release_assets 行数 4ms
+ ✓ test/bundle.test.ts > 版本包的内容 > release.json 的 files 与磁盘一致(路径、摘要、大小) 5ms
+ ✓ test/bundle.test.ts > 版本包的内容 > releaseId = 去掉 releaseId 字段的清单的规范序列化的 sha256;核对函数通过 7ms
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 同一输入重复构建得到相同的 releaseId
+[场景] 合法仓 → 再次 build | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 同一输入重复构建得到相同的 releaseId
+[场景] 合法仓的原样副本 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 只改一个标题、只改导航、换频道、换提交号、换来源标识:各得到与原版不同的 releaseId
+[场景] 只改一个标题 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/bundle.test.ts > releaseId 随输入变化 > 同一输入重复构建得到相同的 releaseId 149ms
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 只改一个标题、只改导航、换频道、换提交号、换来源标识:各得到与原版不同的 releaseId
+[场景] 只改导航 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 只改一个标题、只改导航、换频道、换提交号、换来源标识:各得到与原版不同的 releaseId
+[场景] 换频道 → build preview | 命令: build <临时目录> --channel preview --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 只改一个标题、只改导航、换频道、换提交号、换来源标识:各得到与原版不同的 releaseId
+[场景] 换提交号 → build | 命令: build <合法仓> --channel production --commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb --out <临时目录> | 退出码: 0
+
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 只改一个标题、只改导航、换频道、换提交号、换来源标识:各得到与原版不同的 releaseId
+[场景] 换来源标识 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/bundle.test.ts > releaseId 随输入变化 > 只改一个标题、只改导航、换频道、换提交号、换来源标识:各得到与原版不同的 releaseId 291ms
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 换频道的场景里两个频道的内容集合相同:不同的只有频道名
+[场景] 去掉仅预览可见的单元 → build production | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/bundle.test.ts > releaseId 随输入变化 > 换频道的场景里两个频道的内容集合相同:不同的只有频道名
+[场景] 去掉仅预览可见的单元 → build preview | 命令: build <临时目录> --channel preview --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/bundle.test.ts > releaseId 随输入变化 > 换频道的场景里两个频道的内容集合相同:不同的只有频道名 98ms
+stdout | test/bundle.test.ts > 空版本 > 没有任何单元进入频道时同样可以构建,核对函数通过
+[场景] 空版本 → build archive | 命令: build <临时目录> --channel archive --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/bundle.test.ts > 空版本 > 没有任何单元进入频道时同样可以构建,核对函数通过 47ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 篡改包内任一文件(逐个文件追加一个字节)后都被拒 119ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 逐个文件删除后都被拒 47ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 多出一个清单未列出的文件被拒 3ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 改清单的内容被拒:改 releaseId 2ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 改清单的内容被拒:改频道 2ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 改清单的内容被拒:改提交号 2ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 改清单的内容被拒:改 expected 2ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 改清单的内容被拒:多一个未知字段 2ms
+ ✓ test/bundle.test.ts > 核对函数拒绝被篡改的包 > 改一行并同步改清单里该文件的摘要与大小,仍因 releaseId 不符被拒 4ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  10:34:54
+   Duration  2.02s (tests 73%, import 23%, transform 4%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:34:56+09:00
+bytes: 6053

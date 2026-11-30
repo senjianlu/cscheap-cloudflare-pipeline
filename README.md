@@ -8,7 +8,7 @@
 
 内容仓只放内容,渲染端只读 D1 / R2;两边都钉本仓同一个版本。
 
-**状态(2026-11-18)**:只有 AI 工作流与文档骨架,契约与代码尚未实现。
+**状态(2026-11-19)**:内容契约 v1、校验与编译的命令行(产出版本包)已实现;写入 D1 / R2、指针切换、回滚、清理与可复用工作流尚未实现。
 
 - 项目事实与约束:[AGENTS.md](AGENTS.md)
 - 架构:[docs/architecture/](docs/architecture/README.md);决策:[docs/decisions/](docs/decisions/README.md)

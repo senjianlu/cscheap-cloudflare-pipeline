@@ -1,0 +1,99 @@
+# rawf-evidence v1
+tc: TC-03
+label: r02
+cmd: pnpm exec vitest run test/validate-unit.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 6944ed912eea317bdab7ca5ba23a9fc1315ded7d dirty
+started: 2026-11-30T10:49:59+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > item.json
+[场景] item.json 恰等于上限 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > item.json
+[场景] item.json 超出上限 1 字节 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > item.json 200ms
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > 正文文件(body)
+[场景] 正文文件(body) 恰等于上限 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > 正文文件(body)
+[场景] 正文文件(body) 超出上限 1 字节 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > 正文文件(body) 4459ms
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > frontmatter
+[场景] frontmatter 恰等于上限 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > frontmatter
+[场景] frontmatter 超出上限 1 字节 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > 资源文件(asset)
+[场景] 资源文件(asset) 恰等于上限 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > 资源文件(asset)
+[场景] 资源文件(asset) 超出上限 1 字节 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > frontmatter 91ms
+ ✓ test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > 资源文件(asset) 84ms
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > 缺必填(item.json 没有 slug)
+[场景] 缺必填(item.json 没有 slug) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > 缺必填(frontmatter 没有 title)
+[场景] 缺必填(frontmatter 没有 title) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(不是合法的 YAML)
+[场景] frontmatter 非法(不是合法的 YAML) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-unit.test.ts > 体积上限:恰等于上限通过,超一字节被拒 > frontmatter 的上限按 frontmatter 段的字节数计,与正文文件的上限各自独立 1ms
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > 缺必填(item.json 没有 slug) 42ms
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > 缺必填(frontmatter 没有 title) 36ms
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(不是合法的 YAML) 39ms
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(未知字段)
+[场景] frontmatter 非法(未知字段) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(主稿带 sourceDigest)
+[场景] frontmatter 非法(主稿带 sourceDigest) | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(文件没有 frontmatter)
+[场景] frontmatter 非法(文件没有 frontmatter) | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(未知字段) 34ms
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(主稿带 sourceDigest) 34ms
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > frontmatter 非法(文件没有 frontmatter) 37ms
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > 缺主稿
+[场景] 缺主稿 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > required 类型正文为空
+[场景] required 类型正文为空 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > generated 类型带正文文件
+[场景] generated 类型带正文文件 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > 缺主稿 30ms
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > required 类型正文为空 36ms
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > generated 类型带正文文件 43ms
+stdout | test/validate-unit.test.ts > 单文件与单元内的错误变体 > 一个仓内同时含三种错误:一次报出三条
+[场景] 同时含三种错误 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/validate-unit.test.ts > generated 类型 > 不带正文文件的合法 generated 单元通过 validate(「主稿存在」不适用)
+[场景] 合法的 generated 单元 | 命令: validate <临时目录> --json | 退出码: 0
+
+stdout | test/validate-unit.test.ts > generated 类型 > generated 单元仍受公共检查约束(词表里没有的标签)
+[场景] generated 单元的词表引用 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/validate-unit.test.ts > 单文件与单元内的错误变体 > 一个仓内同时含三种错误:一次报出三条 31ms
+ ✓ test/validate-unit.test.ts > generated 类型 > 不带正文文件的合法 generated 单元通过 validate(「主稿存在」不适用) 41ms
+ ✓ test/validate-unit.test.ts > generated 类型 > generated 单元仍受公共检查约束(词表里没有的标签) 44ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  10:50:00
+   Duration  6.05s (tests 90%, import 8%, transform 2%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:50:06+09:00
+bytes: 6480

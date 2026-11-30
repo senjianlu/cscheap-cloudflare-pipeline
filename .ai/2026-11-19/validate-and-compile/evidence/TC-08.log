@@ -1,0 +1,38 @@
+# rawf-evidence v1
+tc: TC-08
+label: 
+cmd: pnpm exec vitest run test/compile-ok.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 9e3fb884cee03d0febd14ea7a5a9082366909478 dirty
+started: 2026-11-30T10:29:22+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/compile-ok.test.ts
+[场景] 合法仓 → build production | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 通过契约的 AST、目录与结构化文本校验 4ms
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 标题生成稳定的 id,同页重复的标题 id 互不相同 1ms
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 目录、结构化文本与标题一致 2ms
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 行内格式、列表与表格 3ms
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 代码块:已知语言有双主题调色板且下标合法,未知语言按纯文本 2ms
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 组件:Callout 带属性与子节点,EntityCard 带引用且没有子节点 1ms
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 图片:地址换成定稿后的资源引用,位图带宽高 1ms
+ ✓ test/compile-ok.test.ts > 合法正文的编译产物(blog.post:hello-world,en) > 三种链接:ref: 到 Git 类型解析为站内路径,到同步类型原样保留;锚点与外链原样保留 1ms
+ ✓ test/compile-ok.test.ts > 引用边:按 links 表的完整主键归并 > 同一目标在正文里被引用两次、在 refs 里重复两次并以另一种 rel 再出现一次:共三条边 1ms
+ ✓ test/compile-ok.test.ts > 引用边:按 links 表的完整主键归并 > 样本自检:该目标在正文里确实出现两次,在 refs 里确实出现三次 8ms
+ ✓ test/compile-ok.test.ts > 引用边:按 links 表的完整主键归并 > 指向同步类型的引用也记为引用边 0ms
+ ✓ test/compile-ok.test.ts > 解析细节 > 松散列表保留段落,有序列表的起始编号不是 1 时写入 start 7ms
+ ✓ test/compile-ok.test.ts > 解析细节 > 标题文字无法生成 id 时用占位 id,仍互不相同 1ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  10:29:23
+   Duration  1.18s (tests 47%, import 44%, transform 9%, worker 1%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:29:24+09:00
+bytes: 2393

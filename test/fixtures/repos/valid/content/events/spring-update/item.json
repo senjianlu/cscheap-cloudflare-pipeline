@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "type": "wiki.event",
+  "id": "spring-update",
+  "slug": "spring-update",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "draft",
+      "by": "author",
+      "at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "stage": "reviewed",
+      "by": "editor",
+      "at": "2026-01-02T08:30:00.5Z"
+    },
+    {
+      "stage": "published",
+      "by": "editor",
+      "at": "2026-01-03T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "market"
+  ],
+  "data": {
+    "eventKind": "update",
+    "startDate": "2026-03-01"
+  }
+}

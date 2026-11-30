@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "vocabulary": "categories",
+  "terms": {
+    "news": {
+      "labels": {
+        "en": "News",
+        "fr": "Actualités"
+      }
+    },
+    "markets": {
+      "labels": {
+        "en": "Markets"
+      }
+    }
+  }
+}

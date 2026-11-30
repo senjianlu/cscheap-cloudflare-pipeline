@@ -17,13 +17,14 @@ import { type ContractContext, GIT_TYPE_KEYS, type GitTypeKey, GitTypeKeySchema,
 
 /**
  * 某个类型的 URL 模式:以 / 开头,每段是小写字面量或占位符 {locale}、{slug}、{id};
- * 必须含 {slug} 或 {id}(否则同类型的单元无法区分)。
+ * 必须含 {locale}(否则同一单元的各语言无法区分),并含 {slug} 或 {id}(否则同类型的单元无法区分)。
  */
 export const URL_PATTERN_PATTERN = /^(\/([a-z0-9]+(-[a-z0-9]+)*|\{(locale|slug|id)\}))+$/;
 export const UrlPattern = z
   .string()
   .max(200)
   .regex(URL_PATTERN_PATTERN, 'urlPattern 必须以 / 开头,段为小写字面量或 {locale}、{slug}、{id}')
+  .refine((pattern) => pattern.includes('{locale}'), 'urlPattern 必须含 {locale}')
   .refine((pattern) => pattern.includes('{slug}') || pattern.includes('{id}'), 'urlPattern 必须含 {slug} 或 {id}');
 
 const LocaleKey = z.string().regex(LOCALE_PATTERN);

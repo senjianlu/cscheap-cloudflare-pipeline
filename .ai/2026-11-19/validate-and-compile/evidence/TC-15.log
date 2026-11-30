@@ -1,0 +1,26 @@
+# rawf-evidence v1
+tc: TC-15
+label: 
+cmd: pnpm test
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 9e3fb884cee03d0febd14ea7a5a9082366909478 dirty
+started: 2026-11-30T10:29:44+09:00
+--- output ---
+$ vitest run
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+
+ Test Files  26 passed (26)
+      Tests  964 passed (964)
+   Start at  10:29:45
+   Duration  33.16s (tests 80%, import 19%, transform 1%)
+
+    Isolate  26 workers spawned · ~238ms startup each (spawn + environment, per file)
+             at least ~1.83s faster with isolate: false — reuses workers across files instead of one per file
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:30:19+09:00
+bytes: 418

@@ -19,7 +19,7 @@
     }
   ],
   "data": {
-    "eventKind": "example-kind",
+    "eventKind": "other",
     "startDate": "2026-01-01"
   }
 }

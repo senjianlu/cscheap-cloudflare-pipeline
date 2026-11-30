@@ -1,20 +1,29 @@
-// TC-11:templates/ 下的每个脚手架单元都通过契约校验,且与类型注册表不漂移。
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+// templates/ 下的示例 site.json 与每个脚手架单元都通过契约校验,且与类型注册表不漂移。
+import { cpSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { imageSize } from 'image-size';
+import { afterAll, describe, expect, it } from 'vitest';
 import {
   GIT_TYPE_KEYS,
   type GitTypeKey,
   SYNC_TYPE_KEYS,
+  SiteConfig,
   TYPE_REGISTRY,
   checkSize,
+  createContract,
   jsonSchemaSources,
 } from '../contract/index.ts';
-import { SITE } from './fixtures/samples.ts';
-import { contract } from './helpers.ts';
+import { RepoEditor, cleanup, tempDir, validate } from './repo-fixture.ts';
+
+afterAll(cleanup);
 
 const templatesDir = fileURLToPath(new URL('../templates/', import.meta.url));
-const EXAMPLE_LOCALE = 'en';
+const SITE_FILE = 'site.json';
+/** 模板用的站点配置就是模板目录里的示例 site.json。 */
+const siteText = readFileSync(`${templatesDir}${SITE_FILE}`, 'utf8');
+const SITE = SiteConfig.parse(JSON.parse(siteText));
+const contract = createContract(SITE);
+const EXAMPLE_LOCALE = SITE.defaultLocale;
 
 /**
  * 拆出 frontmatter 与正文。模板的 frontmatter 只用「键: JSON 字符串」这一种写法,
@@ -37,14 +46,53 @@ const files = (type: string): string[] => readdirSync(`${templatesDir}${type}`).
 const read = (type: string, name: string): string => readFileSync(`${templatesDir}${type}/${name}`, 'utf8');
 
 describe('模板与注册表一一对应', () => {
-  it('每个 source: git 的类型都有模板,且没有多余的目录', () => {
+  it('每个 source: git 的类型都有模板,除示例 site.json 外没有多余的内容', () => {
     const directories = readdirSync(templatesDir).filter((name) => statSync(`${templatesDir}${name}`).isDirectory());
     expect(directories.sort()).toEqual([...GIT_TYPE_KEYS].sort());
-    expect(readdirSync(templatesDir).sort()).toEqual(directories.sort());
+    expect(readdirSync(templatesDir).sort()).toEqual([...directories, SITE_FILE].sort());
   });
 
   it('同步类型没有模板', () => {
     for (const type of SYNC_TYPE_KEYS) expect(readdirSync(templatesDir)).not.toContain(type);
+  });
+});
+
+describe('示例 site.json', () => {
+  it('通过契约与生成的 JSON Schema 来源,体积在上限内', () => {
+    expect(checkSize('site', siteText).ok).toBe(true);
+    expect(SiteConfig.safeParse(JSON.parse(siteText)).success).toBe(true);
+    expect(jsonSchemaSources()['site']?.safeParse(JSON.parse(siteText)).success).toBe(true);
+  });
+
+  it('启用全部 Git 类型,每个 urlPattern 都含语言占位;示例值只用保留域名与示例语言', () => {
+    expect(Object.keys(SITE.types).sort()).toEqual([...GIT_TYPE_KEYS].sort());
+    for (const settings of Object.values(SITE.types)) expect(settings.urlPattern).toContain('{locale}');
+    expect(SITE.locales).toEqual(['en', 'fr']);
+    expect(SITE.assetHosts).toEqual(['cdn.example.com']);
+  });
+
+  it('用示例 site.json 与全部模板拼成的内容仓通过 validate', async () => {
+    const repo = new RepoEditor(tempDir('templates-'));
+    cpSync(`${templatesDir}${SITE_FILE}`, repo.path(SITE_FILE));
+    for (const type of GIT_TYPE_KEYS)
+      cpSync(`${templatesDir}${type}`, repo.path(`content/${type}`), { recursive: true });
+    // 模板里的作者、分类、标签是占位键;内容仓需要在词表里登记它们。
+    const term = { labels: { [SITE.defaultLocale]: 'Example' } };
+    repo.writeJson('taxonomy/authors.json', {
+      schemaVersion: 1,
+      vocabulary: 'authors',
+      terms: { 'example-author': term },
+    });
+    repo.writeJson('taxonomy/categories.json', {
+      schemaVersion: 1,
+      vocabulary: 'categories',
+      terms: { 'example-category': term },
+    });
+    repo.writeJson('taxonomy/tags.json', { schemaVersion: 1, vocabulary: 'tags', terms: { 'example-tag': term } });
+
+    const result = await validate('示例 site.json + 全部模板 → validate', repo.dir);
+    expect(result.issues).toEqual([]);
+    expect(result.code).toBe(0);
   });
 });
 
@@ -71,9 +119,20 @@ describe.each(GIT_TYPE_KEYS)('templates/%s', (type: GitTypeKey) => {
     return;
   }
 
-  it('只含 item.json 与一份示例语言的主稿', () => {
-    expect(files(type)).toEqual([`${EXAMPLE_LOCALE}.mdx`, 'item.json']);
-  });
+  if (type === 'blog.post') {
+    it('含 item.json、一份示例语言的主稿与占位分享图', () => {
+      expect(files(type)).toEqual([`${EXAMPLE_LOCALE}.mdx`, 'item.json', 'og.png']);
+      const item = JSON.parse(read(type, 'item.json')) as { seo: { ogImage: string } };
+      expect(item.seo.ogImage).toBe('og.png');
+      const image = readFileSync(`${templatesDir}${type}/og.png`);
+      expect(checkSize('asset', image).ok).toBe(true);
+      expect(imageSize(image)).toMatchObject({ type: 'png', width: 1200, height: 630 });
+    });
+  } else {
+    it('只含 item.json 与一份示例语言的主稿', () => {
+      expect(files(type)).toEqual([`${EXAMPLE_LOCALE}.mdx`, 'item.json']);
+    });
+  }
 
   it('主稿的 frontmatter 与语言文件规则通过契约', () => {
     const { frontmatterText, frontmatter, body } = splitMdx(read(type, `${EXAMPLE_LOCALE}.mdx`));

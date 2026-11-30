@@ -6,15 +6,18 @@
   "type": "module",
   "packageManager": "pnpm@11.7.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./dist/contract/index.d.ts",
+      "import": "./dist/contract/index.js"
     }
   },
-  "types": "./dist/index.d.ts",
+  "types": "./dist/contract/index.d.ts",
+  "bin": {
+    "content-pipeline": "./dist/cli.js"
+  },
   "files": [
     "dist",
     "schemas",
@@ -22,10 +25,10 @@
     "templates"
   ],
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc contract/index.ts --outDir dist --rootDir contract --declaration --module nodenext --moduleResolution nodenext --target es2022 --lib es2023 --strict --noUncheckedIndexedAccess --rewriteRelativeImportExtensions --verbatimModuleSyntax --skipLibCheck",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc cli.ts contract/index.ts --outDir dist --rootDir . --declaration --module nodenext --moduleResolution nodenext --target es2022 --lib es2023 --strict --noUncheckedIndexedAccess --rewriteRelativeImportExtensions --verbatimModuleSyntax --skipLibCheck",
     "prepare": "node --run build",
-    "lint": "eslint . && prettier --check \"contract/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
-    "format": "prettier --write \"contract/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
+    "lint": "eslint . && prettier --check \"contract/**/*.ts\" \"validate/**/*.ts\" \"compile/**/*.ts\" \"bundle/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
+    "format": "prettier --write \"contract/**/*.ts\" \"validate/**/*.ts\" \"compile/**/*.ts\" \"bundle/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check:static": "pnpm lint && pnpm typecheck",
     "test": "vitest run",
@@ -34,13 +37,23 @@
     "smoke:consumer": "bash scripts/smoke-consumer.sh"
   },
   "dependencies": {
+    "github-slugger": "2.0.0",
+    "image-size": "2.1.0",
+    "remark-gfm": "4.0.1",
+    "remark-mdx": "3.1.1",
+    "remark-parse": "11.0.0",
+    "shiki": "4.6.0",
+    "unified": "11.0.5",
+    "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@types/mdast": "4.0.4",
     "@types/node": "22.20.5",
     "ajv": "8.20.0",
     "eslint": "9.39.5",
+    "mdast-util-mdx": "3.0.0",
     "miniflare": "4.20260730.0",
     "prettier": "3.10.1",
     "typescript": "5.9.3",

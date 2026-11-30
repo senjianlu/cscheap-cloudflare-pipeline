@@ -22,7 +22,7 @@ import {
 } from './primitives.ts';
 import { SiteSnapshot } from './site.ts';
 import { ASSET_FILE_NAME_PATTERN, ASSET_MIMES, AssetRef, type FinalizedAsset } from './storage.ts';
-import { GitTypeKeySchema, TYPE_KEYS, isAbsoluteAssetSource, parseGlobalRef } from './types.ts';
+import { GitTypeKeySchema, TYPE_KEYS, assetFieldsOf, isAbsoluteAssetSource, parseGlobalRef } from './types.ts';
 
 // ---- 表与列 ----
 
@@ -201,7 +201,8 @@ export const ReleaseRow = z.strictObject({
   expected: ExpectedCounts,
   assets_verified: Bit,
   site: SiteSnapshot,
-  created_at: UtcDateTime,
+  /** 规范化后的 UTC 时间(小数固定九位),与 entries 的发布时间同一种定宽写法。 */
+  created_at: NormalizedUtcDateTime,
 });
 export type ReleaseRow = z.infer<typeof ReleaseRow>;
 
@@ -210,7 +211,8 @@ export const ChannelPointerRow = z.strictObject({
   channel: ShortName,
   current_release: ReleaseId,
   previous_release: ReleaseId.nullable(),
-  activated_at: UtcDateTime,
+  /** 规范化后的 UTC 时间(小数固定九位)。 */
+  activated_at: NormalizedUtcDateTime,
 });
 export type ChannelPointerRow = z.infer<typeof ChannelPointerRow>;
 
@@ -336,7 +338,7 @@ export type NavRow = z.infer<typeof NavRow>;
 
 // ---- 输入 → 行(实现方案 §1.2 的映射) ----
 
-/** 把输入里的资源来源(相对路径或 https 地址)换成发布后的引用。相对路径必须经资源定稿得到引用。 */
+/** 把输入里的资源来源(仓内路径或 https 地址)换成发布后的引用。仓内路径必须经资源定稿得到引用。 */
 export type AssetResolver = (source: string) => string;
 
 function resolveAssetSource(source: string, resolve: AssetResolver | undefined): string {
@@ -371,7 +373,7 @@ function publishTime(value: string | undefined): string | null {
 
 /**
  * item.json → entries 行。`stage`、`workflow`、`schemaVersion` 不发布。
- * 信封里的资源来源(图标、seo.ogImage)换成定稿后的引用;`data` 原样写入。
+ * 信封里的资源来源(图标、seo.ogImage)与 `data` 里类型登记的资源字段换成定稿后的引用;`data` 的其余字段原样写入。
  */
 export function toEntryRow(releaseId: string, item: Item, resolve?: AssetResolver): EntryRow {
   const meta: EntryMeta = dropUndefined({
@@ -381,6 +383,11 @@ export function toEntryRow(releaseId: string, item: Item, resolve?: AssetResolve
     ogImage: item.seo?.ogImage === undefined ? undefined : resolveAssetSource(item.seo.ogImage, resolve),
     icon: publishIcon(item.icon, resolve),
   });
+  const data: Record<string, unknown> = { ...item.data };
+  for (const field of assetFieldsOf(item.type)) {
+    const source = data[field];
+    if (typeof source === 'string') data[field] = resolveAssetSource(source, resolve);
+  }
   return {
     release_id: releaseId,
     type: item.type,
@@ -391,7 +398,7 @@ export function toEntryRow(releaseId: string, item: Item, resolve?: AssetResolve
     updated_at: publishTime(item.updatedAt),
     noindex: item.seo?.noindex === true ? 1 : 0,
     meta,
-    data: { ...item.data },
+    data,
   };
 }
 

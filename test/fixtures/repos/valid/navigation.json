@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "title": {
+        "en": "Start here",
+        "fr": "Commencer"
+      },
+      "icon": {
+        "image": "/assets/nav.png",
+        "imageDark": "/assets/nav-dark.png"
+      },
+      "pages": [
+        "wiki.guide:getting-started",
+        "docs.page:quick-start",
+        "item:skins/Example-Item_1"
+      ]
+    },
+    {
+      "title": {
+        "en": "Blog"
+      },
+      "icon": "newspaper",
+      "pages": [
+        "blog.post:hello-world"
+      ]
+    }
+  ]
+}

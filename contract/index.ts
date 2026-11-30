@@ -1,4 +1,4 @@
-// 契约的唯一对外入口。信封、类型注册表、正文 AST、发布侧形状、R2 路径与体积上限都从这里导出。
+// 契约的唯一对外入口。信封、类型注册表、正文 AST、发布侧形状、R2 路径、体积上限与版本包都从这里导出。
 export * from './primitives.ts';
 export * from './types.ts';
 export * from './envelope.ts';
@@ -8,3 +8,4 @@ export * from './ast.ts';
 export * from './storage.ts';
 export * from './release.ts';
 export * from './limits.ts';
+export * from './bundle.ts';

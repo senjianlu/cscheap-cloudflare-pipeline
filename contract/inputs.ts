@@ -96,11 +96,14 @@ export function redirectsSchema(ctx?: ContractContext) {
 }
 export type Redirects = z.infer<ReturnType<typeof redirectsSchema>>;
 
-/** `navigation.json`(可选文件)。分组图标的取值同信封的 `icon`。 */
+/**
+ * `navigation.json`(可选文件)。分组图标的取值同信封的 `icon`,但它不属于任何单元,
+ * 图片只接受仓级路径 `/assets/…` 与白名单域名的 https 地址。
+ */
 export function navigationSchema(ctx?: ContractContext) {
   const group = z.strictObject({
     title: localizedText(ctx, 120),
-    icon: iconValue(ctx).optional(),
+    icon: iconValue(ctx, 'repo').optional(),
     pages: z.array(GlobalRef).max(MAX_NAV_PAGES),
   });
   return z.strictObject({

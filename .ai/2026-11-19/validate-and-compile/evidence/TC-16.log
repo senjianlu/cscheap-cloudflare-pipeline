@@ -1,0 +1,115 @@
+# rawf-evidence v1
+tc: TC-16
+label: 
+cmd: bash -c bash\ scripts/check-schemas.sh\ \&\&\ bash\ scripts/smoke-consumer.sh
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 9e3fb884cee03d0febd14ea7a5a9082366909478 dirty
+started: 2026-11-30T10:30:19+09:00
+--- output ---
+== 漂移检查:schemas/ 对比重新生成的 11 个文件 ==
+无漂移
+== 自检:三种人为漂移必须被发现 ==
+自检:完全相同 → 无差异
+自检:人为漂移 missing(只在 generated 中存在：blog.post.schema.json)→ 已发现
+自检:人为漂移 extra(只在 case-extra 中存在：unexpected.schema.json)→ 已发现
+自检:人为漂移 changed(diff -r -- case-changed/blog.post.schema.json generated/blog.post.schema.json)→ 已发现
+通过:无漂移且自检通过
+== 1. 构建 ==
+$ node -e "require('node:fs').rmSync('dist',{recursive:true,force:true})" && tsc cli.ts contract/index.ts --outDir dist --rootDir . --declaration --module nodenext --moduleResolution nodenext --target es2022 --lib es2023 --strict --noUncheckedIndexedAccess --rewriteRelativeImportExtensions --verbatimModuleSyntax --skipLibCheck
+== 2. 打包 ==
+包:cscheap-cloudflare-pipeline-0.0.0.tgz
+包内文件(不含测试与脚本):
+  package/dist/bundle/build.d.ts
+  package/dist/bundle/build.js
+  package/dist/bundle/project.d.ts
+  package/dist/bundle/project.js
+  package/dist/bundle/write.d.ts
+  package/dist/bundle/write.js
+  package/dist/cli.d.ts
+  package/dist/cli.js
+  package/dist/compile/assets.d.ts
+  package/dist/compile/assets.js
+  package/dist/compile/highlight.d.ts
+  package/dist/compile/highlight.js
+  package/dist/compile/page.d.ts
+  package/dist/compile/page.js
+  package/dist/compile/parse.d.ts
+  package/dist/compile/parse.js
+  package/dist/config.d.ts
+  package/dist/config.js
+  package/dist/contract/ast.d.ts
+  package/dist/contract/ast.js
+  package/dist/contract/bundle.d.ts
+  package/dist/contract/bundle.js
+  package/dist/contract/envelope.d.ts
+  package/dist/contract/envelope.js
+  package/dist/contract/index.d.ts
+  package/dist/contract/index.js
+  package/dist/contract/inputs.d.ts
+  package/dist/contract/inputs.js
+  package/dist/contract/limits.d.ts
+  package/dist/contract/limits.js
+  package/dist/contract/primitives.d.ts
+  package/dist/contract/primitives.js
+  package/dist/contract/release.d.ts
+  package/dist/contract/release.js
+  package/dist/contract/site.d.ts
+  package/dist/contract/site.js
+  package/dist/contract/storage.d.ts
+  package/dist/contract/storage.js
+  package/dist/contract/types.d.ts
+  package/dist/contract/types.js
+  package/dist/validate/assets.d.ts
+  package/dist/validate/assets.js
+  package/dist/validate/channel.d.ts
+  package/dist/validate/channel.js
+  package/dist/validate/cross.d.ts
+  package/dist/validate/cross.js
+  package/dist/validate/fs.d.ts
+  package/dist/validate/fs.js
+  package/dist/validate/issues.d.ts
+  package/dist/validate/issues.js
+  package/dist/validate/repo.d.ts
+  package/dist/validate/repo.js
+  package/migrations/0001_init.sql
+  package/package.json
+  package/README.md
+  package/schemas/blog.post.schema.json
+  package/schemas/docs.api.schema.json
+  package/schemas/docs.page.schema.json
+  package/schemas/frontmatter.schema.json
+  package/schemas/navigation.schema.json
+  package/schemas/redirects.schema.json
+  package/schemas/site.schema.json
+  package/schemas/taxonomy.schema.json
+  package/schemas/wiki.event.schema.json
+  package/schemas/wiki.guide.schema.json
+  package/schemas/wiki.site.schema.json
+  package/templates/blog.post/en.mdx
+  package/templates/blog.post/item.json
+  package/templates/blog.post/og.png
+  package/templates/docs.api/item.json
+  package/templates/docs.page/en.mdx
+  package/templates/docs.page/item.json
+  package/templates/site.json
+  package/templates/wiki.event/en.mdx
+  package/templates/wiki.event/item.json
+  package/templates/wiki.guide/en.mdx
+  package/templates/wiki.guide/item.json
+  package/templates/wiki.site/en.mdx
+  package/templates/wiki.site/item.json
+== 3. 独立项目:离线安装 ==
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +129
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+[ERR_PNPM_NO_OFFLINE_TARBALL] A package is missing from the store but cannot download it in offline mode. The missing package may be downloaded from https://registry.npmjs.org/mdast-util-gfm-autolink-literal/-/mdast-util-gfm-autolink-literal-2.1.2.tgz.
+
+This error happened while installing the dependencies of cscheap-cloudflare-pipeline@0.0.0
+ at remark-gfm@4.0.1
+ at mdast-util-gfm@3.1.0
+离线安装失败
+
+--- end ---
+exit: 1
+finished: 2026-11-30T10:30:33+09:00
+bytes: 4284

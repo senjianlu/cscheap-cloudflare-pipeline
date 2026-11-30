@@ -436,7 +436,7 @@ const navigation = () => ({
     { title: { en: 'Named icon' }, icon: 'book-open', pages: [] },
     {
       title: { en: 'Image icon' },
-      icon: { image: 'https://cdn.example.com/nav.png', imageDark: 'nav-dark.png', width: 24, height: 24 },
+      icon: { image: 'https://cdn.example.com/nav.png', imageDark: '/assets/nav-dark.png', width: 24, height: 24 },
       pages: ['wiki.site:example-market'],
     },
   ],
@@ -527,6 +527,23 @@ export const INPUT_CASES: Case[] = [
     structural: false,
   },
   { name: '导航:分组带四种图标形态', schema: 'navigation', value: navigation(), valid: true, structural: true },
+  {
+    name: '导航:图标用仓级路径',
+    schema: 'navigation',
+    value: withValue(navigation(), ['groups', 3, 'icon'], { image: '/assets/icons/nav.svg' }),
+    valid: true,
+    structural: true,
+  },
+  ...(['nav.png', './nav.png', 'icons/nav.png', '/nav.png', '/assets/../nav.png', '/assets/'] as const).map(
+    (image): Case => ({
+      name: `导航:图标不接受单元相对或非法的路径 ${image}`,
+      schema: 'navigation',
+      value: withValue(navigation(), ['groups', 3, 'icon'], { image }),
+      valid: false,
+      path: ['groups', 3, 'icon', 'image'],
+      structural: true,
+    }),
+  ),
   {
     name: '导航:pages 不是全局引用格式',
     schema: 'navigation',

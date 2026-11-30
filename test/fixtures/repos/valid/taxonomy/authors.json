@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "vocabulary": "authors",
+  "terms": {
+    "alice": {
+      "labels": {
+        "en": "Alice",
+        "fr": "Alice"
+      },
+      "url": "https://example.com/authors/alice"
+    }
+  }
+}

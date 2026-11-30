@@ -65,7 +65,7 @@ describe('site.json:合法配置', () => {
   });
 
   it('只启用部分类型时,未启用的类型被拒', () => {
-    const partial = createContract({ ...site(), types: { 'docs.page': { urlPattern: '/docs/{slug}' } } });
+    const partial = createContract({ ...site(), types: { 'docs.page': { urlPattern: '/{locale}/docs/{slug}' } } });
     expect(partial.types).toEqual(['docs.page']);
     expectAccepted(partial.item, validItem('docs.page'));
     expectRejectedAt(partial.item, validItem('wiki.guide'), ['type']);
@@ -98,6 +98,21 @@ describe('site.json:非法配置', () => {
     ['types 为空', withValue(site(), ['types'], {}), ['types']],
     [
       'urlPattern 不含 slug 或 id',
+      withValue(site(), ['types', 'blog.post', 'urlPattern'], '/{locale}/blog'),
+      ['types', 'blog.post', 'urlPattern'],
+    ],
+    [
+      'urlPattern 不含语言占位(有 slug)',
+      withValue(site(), ['types', 'blog.post', 'urlPattern'], '/blog/{slug}'),
+      ['types', 'blog.post', 'urlPattern'],
+    ],
+    [
+      'urlPattern 不含语言占位(有 id)',
+      withValue(site(), ['types', 'blog.post', 'urlPattern'], '/blog/{id}'),
+      ['types', 'blog.post', 'urlPattern'],
+    ],
+    [
+      'urlPattern 没有任何占位',
       withValue(site(), ['types', 'blog.post', 'urlPattern'], '/blog'),
       ['types', 'blog.post', 'urlPattern'],
     ],

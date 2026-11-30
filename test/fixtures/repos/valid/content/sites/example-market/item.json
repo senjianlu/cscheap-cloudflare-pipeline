@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "type": "wiki.site",
+  "id": "example-market",
+  "slug": "example-market",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "draft",
+      "by": "author",
+      "at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "stage": "reviewed",
+      "by": "editor",
+      "at": "2026-01-02T08:30:00.5Z"
+    },
+    {
+      "stage": "published",
+      "by": "editor",
+      "at": "2026-01-03T00:00:00Z"
+    }
+  ],
+  "category": "markets",
+  "icon": {
+    "image": "./icon.png",
+    "imageDark": "https://cdn.example.com/icons/example-market-dark.png",
+    "width": 16,
+    "height": 16
+  },
+  "data": {
+    "name": "Example Market",
+    "url": "https://example.com/",
+    "code": "example-market",
+    "risk": "low",
+    "logo": "logo.svg"
+  }
+}

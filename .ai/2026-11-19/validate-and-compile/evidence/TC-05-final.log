@@ -1,0 +1,67 @@
+# rawf-evidence v1
+tc: TC-05
+label: final
+cmd: pnpm exec vitest run test/symlinks.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 9e3fb884cee03d0febd14ea7a5a9082366909478 dirty
+started: 2026-11-30T10:34:35+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/symlinks.test.ts > 符号链接 > 单元目录是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标
+[场景] 单元目录是指向仓外的符号链接 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/symlinks.test.ts > 符号链接 > 单元目录是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标 146ms
+stdout | test/symlinks.test.ts > 符号链接 > item.json 是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标
+[场景] item.json 是指向仓外的符号链接 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/symlinks.test.ts > 符号链接 > 正文文件是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标
+[场景] 正文文件是指向仓外的符号链接 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/symlinks.test.ts > 符号链接 > item.json 是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标 64ms
+ ✓ test/symlinks.test.ts > 符号链接 > 正文文件是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标 51ms
+stdout | test/symlinks.test.ts > 符号链接 > 资源文件是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标
+[场景] 资源文件是指向仓外的符号链接 | 命令: validate <临时目录> --json | 退出码: 1
+
+stdout | test/symlinks.test.ts > 符号链接 > content/ 下一个指向上级目录的循环链接:validate 退出 1 并指出链接位置,不读取链接目标
+[场景] content/ 下一个指向上级目录的循环链接 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/symlinks.test.ts > 符号链接 > 资源文件是指向仓外的符号链接:validate 退出 1 并指出链接位置,不读取链接目标 60ms
+ ✓ test/symlinks.test.ts > 符号链接 > content/ 下一个指向上级目录的循环链接:validate 退出 1 并指出链接位置,不读取链接目标 65ms
+stdout | test/symlinks.test.ts > 符号链接 > 单元目录是指向仓外的符号链接:build 退出 1,不写任何输出
+[场景] 单元目录是指向仓外的符号链接(build) | 命令: build <临时目录> --channel preview --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/symlinks.test.ts > 符号链接 > item.json 是指向仓外的符号链接:build 退出 1,不写任何输出
+[场景] item.json 是指向仓外的符号链接(build) | 命令: build <临时目录> --channel preview --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/symlinks.test.ts > 符号链接 > 单元目录是指向仓外的符号链接:build 退出 1,不写任何输出 67ms
+ ✓ test/symlinks.test.ts > 符号链接 > item.json 是指向仓外的符号链接:build 退出 1,不写任何输出 36ms
+stdout | test/symlinks.test.ts > 符号链接 > 正文文件是指向仓外的符号链接:build 退出 1,不写任何输出
+[场景] 正文文件是指向仓外的符号链接(build) | 命令: build <临时目录> --channel preview --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/symlinks.test.ts > 符号链接 > 资源文件是指向仓外的符号链接:build 退出 1,不写任何输出
+[场景] 资源文件是指向仓外的符号链接(build) | 命令: build <临时目录> --channel preview --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/symlinks.test.ts > 符号链接 > content/ 下一个指向上级目录的循环链接:build 退出 1,不写任何输出
+[场景] content/ 下一个指向上级目录的循环链接(build) | 命令: build <临时目录> --channel preview --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/symlinks.test.ts > 符号链接 > 正文文件是指向仓外的符号链接:build 退出 1,不写任何输出 44ms
+ ✓ test/symlinks.test.ts > 符号链接 > 资源文件是指向仓外的符号链接:build 退出 1,不写任何输出 40ms
+ ✓ test/symlinks.test.ts > 符号链接 > content/ 下一个指向上级目录的循环链接:build 退出 1,不写任何输出 37ms
+stdout | test/symlinks.test.ts > 符号链接 > 仓根的输入文件是符号链接时同样报错
+[场景] navigation.json 是符号链接 | 命令: validate <临时目录> --json | 退出码: 1
+
+ ✓ test/symlinks.test.ts > 符号链接 > 仓根的输入文件是符号链接时同样报错 42ms
+ ✓ test/symlinks.test.ts > 符号链接 > 样本自检:链接目标存在,且不在任何样本仓里 0ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  10:34:36
+   Duration  1.39s (tests 56%, import 37%, transform 7%, worker 1%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T10:34:38+09:00
+bytes: 4971

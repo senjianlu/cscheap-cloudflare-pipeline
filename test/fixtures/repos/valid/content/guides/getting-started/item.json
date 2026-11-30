@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "type": "wiki.guide",
+  "id": "getting-started",
+  "slug": "getting-started",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "draft",
+      "by": "author",
+      "at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "stage": "reviewed",
+      "by": "editor",
+      "at": "2026-01-02T08:30:00.5Z"
+    },
+    {
+      "stage": "published",
+      "by": "editor",
+      "at": "2026-01-03T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "guide"
+  ],
+  "refs": [
+    {
+      "rel": "about",
+      "target": "wiki.site:example-market"
+    },
+    {
+      "rel": "about",
+      "target": "wiki.site:example-market"
+    },
+    {
+      "rel": "related",
+      "target": "wiki.site:example-market"
+    }
+  ],
+  "data": {
+    "guideKind": "guide",
+    "difficulty": "beginner"
+  }
+}
