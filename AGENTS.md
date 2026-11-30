@@ -22,8 +22,8 @@ cscheap-cloudflare-pipeline:把 Git 仓库里的结构化内容(MDX 正文 + JSO
 | 运行时 | Node.js(只在 CI 与本地运行,不部署为 Worker;`.nvmrc` 钉版本) | 22.x |
 | 语言 | TypeScript(strict + noUncheckedIndexedAccess;ESM) | 5.x |
 | 契约 | Zod 为唯一事实源,由它生成 JSON Schema 文件供内容仓编辑器与校验使用 | 4.x |
-| MDX 编译 | @mdx-js/mdx + unified / remark / rehype(只在构建期编译,产出受白名单约束的 AST);代码高亮 Shiki(编译期双主题) | 3.x |
-| 存储写入 | Cloudflare REST API(D1 查询接口、R2 的 S3 兼容接口),原生 fetch,不引 SDK(按需引入记 decisions) | — |
+| MDX 编译 | unified + remark-parse / remark-mdx / remark-gfm(只在构建期解析,由 `compile/` 转成受白名单约束的 AST;不用 @mdx-js/mdx 的编译器);代码高亮 Shiki(编译期双主题) | 3.x |
+| 存储写入 | Cloudflare REST API(D1 查询接口、R2 的对象接口;不走 S3 兼容接口),原生 fetch,不引 SDK(按需引入记 decisions) | — |
 | D1 表结构 | SQL 迁移放 `migrations/`,由本仓拥有;读取端不建表 | — |
 | 本地与测试用存储 | wrangler / miniflare 的本地 D1 与 R2 | 4.x |
 | 测试 | Vitest;写入路径对本地 D1 做集成测试,出站 fetch 与时钟经依赖注入 | 5.x |
@@ -72,6 +72,7 @@ cscheap-cloudflare-pipeline:把 Git 仓库里的结构化内容(MDX 正文 + JSO
 | `contract/` | 契约的唯一事实源:信封、类型注册表与各类型 schema、AST 节点、表与路径常量 |
 | `validate/` | 内容单元校验:结构、跨字段规则、引用可解析、资源白名单 |
 | `compile/` | MDX → AST、目录、搜索用文本、引用边 |
+| `bundle/` | 频道投影、版本包的组装与写出(校验 / 编译与发布之间的交接物) |
 | `publish/` | 版本写入、指针切换、回滚、清理;D1 与 R2 的 REST 客户端 |
 | `cli.ts`、`config.ts` | 命令行入口与使用方配置的读取 |
 | `migrations/` | D1 表结构迁移(SQL) |

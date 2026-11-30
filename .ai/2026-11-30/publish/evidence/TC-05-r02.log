@@ -1,0 +1,46 @@
+# rawf-evidence v1
+tc: TC-05
+label: r02
+cmd: pnpm exec vitest run test/publish-idempotent.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 258232b4a36c09acc67be6ac264b09663b93681d dirty
+started: 2026-11-30T12:16:13+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/publish-idempotent.test.ts
+[场景] 合法仓 → 版本包 A | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/publish-idempotent.test.ts
+[场景] 改过正文的仓 → 版本包 B | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/publish-idempotent.test.ts > 幂等 > 同一个版本包连续发布三次:都退出 0,第二、三次不改指针的三列,库与桶不变
+[场景] 第 1 次发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-idempotent.test.ts > 幂等 > 同一个版本包连续发布三次:都退出 0,第二、三次不改指针的三列,库与桶不变
+[场景] 第 2 次发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-idempotent.test.ts > 幂等 > 同一个版本包连续发布三次:都退出 0,第二、三次不改指针的三列,库与桶不变
+[场景] 第 3 次发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-idempotent.test.ts > 幂等 > 同一个版本包连续发布三次:都退出 0,第二、三次不改指针的三列,库与桶不变 2582ms
+stdout | test/publish-idempotent.test.ts > 幂等 > 发布 A 后发布 B 再重复发布 B:previous_release 仍是 A
+[场景] 发布 B | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-idempotent.test.ts > 幂等 > 发布 A 后发布 B 再重复发布 B:previous_release 仍是 A
+[场景] 重复发布 B | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-idempotent.test.ts > 幂等 > 发布 A 后发布 B 再重复发布 B:previous_release 仍是 A 1662ms
+ ✓ test/publish-idempotent.test.ts > 幂等 > 两个版本共用的正文对象只存一份;A 的行在发布 B 之后原样保留 52ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:16:14
+   Duration  6.49s (tests 83%, import 14%, transform 3%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T12:16:21+09:00
+bytes: 2313

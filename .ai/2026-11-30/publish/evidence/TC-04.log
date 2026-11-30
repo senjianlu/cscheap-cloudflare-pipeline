@@ -1,0 +1,94 @@
+# rawf-evidence v1
+tc: TC-04
+label: 
+cmd: pnpm exec vitest run test/publish-resume.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 258232b4a36c09acc67be6ac264b09663b93681d dirty
+started: 2026-11-30T11:54:28+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/publish-resume.test.ts
+[场景] 合法仓 → 版本包 A | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/publish-resume.test.ts
+[场景] 基准:一次成功的发布 | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-resume.test.ts > 中断位置:上传资源中途 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 上传资源中途:确定失败 | publish(每批 1 行)| 退出码: 1 | 原因码: rejected | 步骤: 资源
+
+stdout | test/publish-resume.test.ts > 中断位置:上传资源中途 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 上传资源中途:确定失败后重跑 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:上传资源中途 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同 1971ms
+stdout | test/publish-resume.test.ts > 中断位置:上传资源中途 > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同
+[场景] 上传资源中途:响应丢失 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:上传资源中途 > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同 1790ms
+stdout | test/publish-resume.test.ts > 中断位置:写 objects 中途 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 写 objects 中途:确定失败 | publish(每批 1 行)| 退出码: 1 | 原因码: rejected | 步骤: 正文对象
+
+stdout | test/publish-resume.test.ts > 中断位置:写 objects 中途 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 写 objects 中途:确定失败后重跑 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:写 objects 中途 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同 1974ms
+stdout | test/publish-resume.test.ts > 中断位置:写 objects 中途 > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同
+[场景] 写 objects 中途:响应丢失 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:写 objects 中途 > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同 1788ms
+stdout | test/publish-resume.test.ts > 中断位置:某张表写到一半(entry_locales) > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 某张表写到一半(entry_locales):确定失败 | publish(每批 1 行)| 退出码: 1 | 原因码: rejected | 步骤: 表 entry_locales
+
+stdout | test/publish-resume.test.ts > 中断位置:某张表写到一半(entry_locales) > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 某张表写到一半(entry_locales):确定失败后重跑 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:某张表写到一半(entry_locales) > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同 2108ms
+stdout | test/publish-resume.test.ts > 中断位置:某张表写到一半(entry_locales) > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同
+[场景] 某张表写到一半(entry_locales):响应丢失 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:某张表写到一半(entry_locales) > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同 1662ms
+stdout | test/publish-resume.test.ts > 中断位置:写清单时 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 写清单时:确定失败 | publish(每批 1 行)| 退出码: 1 | 原因码: rejected | 步骤: 清单
+
+stdout | test/publish-resume.test.ts > 中断位置:写清单时 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 写清单时:确定失败后重跑 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:写清单时 > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同 2831ms
+stdout | test/publish-resume.test.ts > 中断位置:写清单时 > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同
+[场景] 写清单时:响应丢失 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:写清单时 > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同 1615ms
+stdout | test/publish-resume.test.ts > 中断位置:置就绪前(资源已核对) > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 置就绪前(资源已核对):确定失败 | publish(每批 1 行)| 退出码: 1 | 原因码: rejected | 步骤: 资源已核对
+
+stdout | test/publish-resume.test.ts > 中断位置:置就绪前(资源已核对) > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同
+[场景] 置就绪前(资源已核对):确定失败后重跑 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:置就绪前(资源已核对) > 确定失败:退出 1,指针未指向该版本;原样重跑退出 0,结果与一次成功的发布相同 2574ms
+stdout | test/publish-resume.test.ts > 中断位置:置就绪前(资源已核对) > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同
+[场景] 置就绪前(资源已核对):响应丢失 | publish(每批 1 行)| 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 中断位置:置就绪前(资源已核对) > 服务端已提交、响应丢失:命令靠重放自行完成,退出 0,结果与一次成功的发布相同 1598ms
+stdout | test/publish-resume.test.ts > 经命令行入口的中断与重跑(默认分批) > 写某张表时被拒:退出 1 并说明停在哪一步;原样重跑退出 0
+[场景] publish(写 links 被拒) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 1 | 原因码: rejected
+
+stdout | test/publish-resume.test.ts > 经命令行入口的中断与重跑(默认分批) > 写某张表时被拒:退出 1 并说明停在哪一步;原样重跑退出 0
+[场景] publish(写 links 被拒后重跑) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 经命令行入口的中断与重跑(默认分批) > 写某张表时被拒:退出 1 并说明停在哪一步;原样重跑退出 0 886ms
+stdout | test/publish-resume.test.ts > 经命令行入口的中断与重跑(默认分批) > 就绪请求响应丢失:重放后回读为 ready,退出 0
+[场景] publish(就绪请求响应丢失) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-resume.test.ts > 经命令行入口的中断与重跑(默认分批) > 就绪请求响应丢失:重放后回读为 ready,退出 0 865ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  11:54:29
+   Duration  25.28s (tests 95%, import 4%, transform 1%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T11:54:55+09:00
+bytes: 7956

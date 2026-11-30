@@ -5,28 +5,38 @@ import { ContractError, type FinalizedAsset, finalizeAsset } from '../contract/i
 /**
  * svg 的四种禁用内容(指向外部的引用有 href、url(…) 与样式里的 @import 三种写法)。
  * 检查是字符串级的,只覆盖这四种情形,不承诺拦住所有危险内容:内容来源可信,检查只防误用,不防刻意构造的绕过。
+ * 前三种在整份文本里找;指向外部的引用只在它起作用的位置找(见下),图里的文字不算。
  */
 export const SVG_REJECTIONS: readonly { readonly pattern: RegExp; readonly reason: string }[] = [
   { pattern: /<script/i, reason: 'svg 含 <script>' },
   { pattern: /\son[a-z]+\s*=/i, reason: 'svg 含事件属性(on…=)' },
   { pattern: /<foreignObject/i, reason: 'svg 含 <foreignObject>' },
-  { pattern: /\bhref\s*=\s*["']?\s*(?!#)[^"'\s>]/i, reason: 'svg 含指向外部的引用(href 不是 # 开头的内部引用)' },
-  // 同一种情形的另一种写法:样式与表现属性(fill、stroke、filter、mask、clip-path、style 等)里的 url(…)。
-  {
-    pattern: /url\(\s*["']?\s*(?!#)[^"')\s]/i,
-    reason: 'svg 含指向外部的引用(url(…) 不是 # 开头的内部引用)',
-  },
 ];
 
+// 指向外部的引用只在这两种位置找;<text>、<title>、<desc> 等处的文字里出现同样的字样不算:
+//   标签上下文 —— 开始标签的文本(标签名与全部属性):href / xlink:href 属性,以及 style 属性与表现属性
+//                (fill、stroke、filter、mask、clip-path 等)的值里的 url(…);
+//   样式上下文 —— <style>…</style> 块的内容与 style="…" 属性的值:url(…) 与 @import。
+const START_TAG = /<[A-Za-z][^>]*>/g;
+const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi;
+const STYLE_ATTRIBUTE = /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+
+const EXTERNAL_HREF = /\bhref\s*=\s*["']?\s*(?!#)[^"'\s>]/i;
+const EXTERNAL_URL = /url\(\s*["']?\s*(?!#)[^"')\s]/i;
+const HREF_REASON = 'svg 含指向外部的引用(href 不是 # 开头的内部引用)';
+const URL_REASON = 'svg 含指向外部的引用(url(…) 不是 # 开头的内部引用)';
 // CSS 的 @import 总是引入另一份样式表,不论写成 url(…) 还是直接写带引号的地址。
-// 只在样式上下文里找:<style>…</style> 块的内容与 style="…" 属性的值;图里的文字(<text>、<title>、<desc> 等)不算。
-const STYLE_CONTEXTS = [/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi, /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi];
 const IMPORT_REASON = 'svg 含指向外部的引用(样式里的 @import)';
 
-function importsStylesheet(text: string): boolean {
-  return STYLE_CONTEXTS.some((context) =>
-    [...text.matchAll(context)].some((match) => /@import/i.test(match[1] ?? match[2] ?? '')),
-  );
+function externalReference(text: string): string | undefined {
+  const tags = [...text.matchAll(START_TAG)].map((match) => match[0]).join('\n');
+  const styles = [...text.matchAll(STYLE_BLOCK), ...text.matchAll(STYLE_ATTRIBUTE)]
+    .map((match) => match[1] ?? match[2] ?? '')
+    .join('\n');
+  if (EXTERNAL_HREF.test(tags)) return HREF_REASON;
+  if (EXTERNAL_URL.test(tags) || EXTERNAL_URL.test(styles)) return URL_REASON;
+  if (/@import/i.test(styles)) return IMPORT_REASON;
+  return undefined;
 }
 
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -39,8 +49,7 @@ export function svgRejection(bytes: Uint8Array): string | undefined {
   } catch {
     return 'svg 不是合法的 UTF-8 文本';
   }
-  const reason = SVG_REJECTIONS.find((check) => check.pattern.test(text))?.reason;
-  return reason ?? (importsStylesheet(text) ? IMPORT_REASON : undefined);
+  return SVG_REJECTIONS.find((check) => check.pattern.test(text))?.reason ?? externalReference(text);
 }
 
 export type AssetOutcome =

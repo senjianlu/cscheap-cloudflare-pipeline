@@ -1,0 +1,35 @@
+# rawf-evidence v1
+tc: TC-07
+label: r02
+cmd: pnpm exec vitest run test/publish-batching.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 258232b4a36c09acc67be6ac264b09663b93681d dirty
+started: 2026-11-30T12:16:41+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/publish-batching.test.ts
+[场景] 合法仓 → 版本包 A | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/publish-batching.test.ts > 分批 > 上限取值:每批不超过 2000 行、JSON 参数不超过 1 MB 185ms
+stdout | test/publish-batching.test.ts > 分批 > 5000 个条目:按行数切成 3 批,每个请求都在上限内,发布成功且行数相符
+[场景] 发布 5000 个条目的合成版本包 | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-batching.test.ts > 分批 > 5000 个条目:按行数切成 3 批,每个请求都在上限内,发布成功且行数相符 1180ms
+stdout | test/publish-batching.test.ts > 分批 > 行数据超过 1 MB(行数不到 2000):按字节切批,发布成功且行数相符
+[场景] 发布行数据超过 1 MB 的合成版本包 | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-batching.test.ts > 分批 > 行数据超过 1 MB(行数不到 2000):按字节切批,发布成功且行数相符 811ms
+ ✓ test/publish-batching.test.ts > 分批 > splitBatches:含多字节字符时按 UTF-8 字节计;单行就超限时独占一批;空输入没有批 204ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:16:42
+   Duration  4.58s (tests 75%, import 21%, transform 4%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T12:16:47+09:00
+bytes: 1523

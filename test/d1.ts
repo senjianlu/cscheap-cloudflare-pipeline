@@ -42,19 +42,27 @@ export interface TestDb {
   first<Row = Record<string, unknown>>(sql: string, ...params: Param[]): Promise<Row | null>;
   /** 执行一条写语句,返回影响的行数。 */
   run(sql: string, ...params: Param[]): Promise<number>;
+  /**
+   * 在一个事务里依次执行多条语句(任一条失败则全部不生效),返回每条的结果行与影响行数。
+   * 发布测试替身用它模拟「一个请求一个事务」。
+   */
+  transaction(
+    statements: readonly { sql: string; params?: readonly Param[] }[],
+  ): Promise<{ rows: Record<string, unknown>[]; changes: number }[]>;
   /** 按契约的列顺序整行插入。 */
   insert(table: TableName, row: Record<string, unknown>): Promise<number>;
   dispose(): Promise<void>;
 }
 
-export async function openTestDb(): Promise<TestDb> {
+/** `migrate: false` 得到一个空库(迁移命令的测试自己应用迁移)。 */
+export async function openTestDb(options: { migrate?: boolean } = {}): Promise<TestDb> {
   const miniflare = new Miniflare({
     modules: true,
     script: 'export default { fetch() { return new Response(null, { status: 204 }); } };',
     d1Databases: ['DB'],
   });
   const db = (await miniflare.getD1Database('DB')) as unknown as D1;
-  await db.batch(migrationStatements().map((statement) => db.prepare(statement)));
+  if (options.migrate !== false) await db.batch(migrationStatements().map((statement) => db.prepare(statement)));
 
   const testDb: TestDb = {
     async all<Row>(sql: string, ...params: Param[]) {
@@ -78,6 +86,12 @@ export async function openTestDb(): Promise<TestDb> {
           .bind(...params)
           .run()
       ).meta.changes;
+    },
+    async transaction(statements) {
+      const results = (await db.batch(
+        statements.map((statement) => db.prepare(statement.sql).bind(...(statement.params ?? []))),
+      )) as D1Result<Record<string, unknown>>[];
+      return results.map((result) => ({ rows: result.results, changes: result.meta.changes }));
     },
     insert(table, row) {
       return testDb.run(insertSql(table), ...rowParams(table, row));

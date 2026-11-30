@@ -1,0 +1,172 @@
+# rawf-evidence v1
+tc: TC-11
+label: 
+cmd: pnpm exec vitest run test/assets.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 258232b4a36c09acc67be6ac264b09663b93681d dirty
+started: 2026-11-30T11:55:43+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/assets.test.ts
+[场景] 合法仓 → build production | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/assets.test.ts > 资源清单 release_assets > 没有被引用的资源不进包
+[场景] 多一个未被引用的资源 → build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/assets.test.ts > 引用全部替换为最终路径 > 信封里的资源字段:seo.ogImage、icon、data.heroImage、data.logo 4ms
+ ✓ test/assets.test.ts > 引用全部替换为最终路径 > 导航分组的 image 与 imageDark(版本包 nav 行里的图标) 3ms
+ ✓ test/assets.test.ts > 引用全部替换为最终路径 > 正文图片:单元内图片与仓级图片;位图宽高写入 img,svg 没有宽高 5ms
+ ✓ test/assets.test.ts > 引用全部替换为最终路径 > 包内没有残留的原始写法:行与页对象里出现的仓内资源都是 /assets/<sha256>/<文件名> 2ms
+ ✓ test/assets.test.ts > 资源清单 release_assets > 每个被引用的资源都在清单里,其字节与 assets/ 下的文件、与源文件都一致 4ms
+ ✓ test/assets.test.ts > 资源清单 release_assets > 同一文件被多处引用只有一条记录(og.png:seo.ogImage 与正文图片) 1ms
+ ✓ test/assets.test.ts > 资源清单 release_assets > 内容相同而文件名不同的两个文件有两条记录(hero.png 与 cover.png) 1ms
+ ✓ test/assets.test.ts > 资源清单 release_assets > 没有被引用的资源不进包 108ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 含 <script 的 svg 被拒:build 退出 1,不写输出
+[场景] 违规 svg(<script)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 合法 svg 通过,字节原样进包(含 # 开头的内部引用) 2ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 含 <script 的 svg 被拒:build 退出 1,不写输出 68ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 含 事件属性 的 svg 被拒:build 退出 1,不写输出
+[场景] 违规 svg(事件属性)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 含 <foreignObject 的 svg 被拒:build 退出 1,不写输出
+[场景] 违规 svg(<foreignObject)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 含 事件属性 的 svg 被拒:build 退出 1,不写输出 78ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 含 <foreignObject 的 svg 被拒:build 退出 1,不写输出 67ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 含 指向外部的引用 的 svg 被拒:build 退出 1,不写输出
+[场景] 违规 svg(指向外部的引用)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:表现属性 fill
+[场景] 违规 svg(url:表现属性 fill)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 含 指向外部的引用 的 svg 被拒:build 退出 1,不写输出 67ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:表现属性 fill 48ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:表现属性 filter(相对路径的外部文件)
+[场景] 违规 svg(url:表现属性 filter(相对路径的外部文件))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:style 属性
+[场景] 违规 svg(url:style 属性)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:style 属性(双引号内用单引号)
+[场景] 违规 svg(url:style 属性(双引号内用单引号))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:表现属性 filter(相对路径的外部文件) 55ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:style 属性 49ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:style 属性(双引号内用单引号) 47ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:<style> 元素
+[场景] 违规 svg(url:<style> 元素)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import url(…)
+[场景] 违规 svg(url:@import url(…))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 双引号地址
+[场景] 违规 svg(url:@import 双引号地址)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:<style> 元素 57ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import url(…) 40ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 双引号地址 49ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 单引号地址
+[场景] 违规 svg(url:@import 单引号地址)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 相对地址(大写)
+[场景] 违规 svg(url:@import 相对地址(大写))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 在带属性的 <style> 块里
+[场景] 违规 svg(url:@import 在带属性的 <style> 块里)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 单引号地址 44ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 相对地址(大写) 50ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 在带属性的 <style> 块里 47ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 在 style 属性里
+[场景] 违规 svg(url:@import 在 style 属性里)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:文字与 <style> 块里都有 @import
+[场景] 违规 svg(url:文字与 <style> 块里都有 @import)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:@import 在 style 属性里 46ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:文字与 <style> 块里都有 @import 49ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:data: 地址
+[场景] 违规 svg(url:data: 地址)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:表现属性里的内部引用
+[场景] 合法 svg(表现属性里的内部引用)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 样式里指向外部的引用被拒:data: 地址 45ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:表现属性里的内部引用 79ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:带引号与空白的内部引用
+[场景] 合法 svg(带引号与空白的内部引用)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:文字里的 @import 字样(<text>)
+[场景] 合法 svg(文字里的 @import 字样(<text>))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:带引号与空白的内部引用 60ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:文字里的 @import 字样(<text>) 58ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:标题、描述与文字里的 @import 写法
+[场景] 合法 svg(标题、描述与文字里的 @import 写法)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:文字里有 @import,另有不含它的 <style> 块
+[场景] 合法 svg(文字里有 @import,另有不含它的 <style> 块)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:标题、描述与文字里的 @import 写法 58ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:文字里有 @import,另有不含它的 <style> 块 57ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:不含 @import 的 <style> 块
+[场景] 合法 svg(不含 @import 的 <style> 块)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:<style> 元素里的内部引用
+[场景] 合法 svg(<style> 元素里的内部引用)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:不含 @import 的 <style> 块 66ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 不指向外部的样式放行:<style> 元素里的内部引用 68ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<text> 里的 url(x) 与 href=x 字样
+[场景] 合法 svg(文字:<text> 里的 url(x) 与 href=x 字样)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<title>、<desc> 里的外部地址字样
+[场景] 合法 svg(文字:<title>、<desc> 里的外部地址字样)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<text> 里的 url(x) 与 href=x 字样 50ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<title>、<desc> 里的外部地址字样 46ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<text> 里的字样,另有内部引用的属性
+[场景] 合法 svg(文字:<text> 里的字样,另有内部引用的属性)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<tspan> 里的 url(…) 字样
+[场景] 合法 svg(文字:<tspan> 里的 url(…) 字样)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<text> 里的字样,另有内部引用的属性 58ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 图里的文字不算指向外部的引用:<tspan> 里的 url(…) 字样 63ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:属性里的外部 href(图里另有同样字样的文字)
+[场景] 违规 svg(位置:属性里的外部 href(图里另有同样字样的文字))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:单引号的外部 href
+[场景] 违规 svg(位置:单引号的外部 href)→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:表现属性里的外部 url(…)(图里另有文字)
+[场景] 违规 svg(位置:表现属性里的外部 url(…)(图里另有文字))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:属性里的外部 href(图里另有同样字样的文字) 49ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:单引号的外部 href 47ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:表现属性里的外部 url(…)(图里另有文字) 49ms
+stdout | test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:style 属性里的外部 url(…)
+[场景] 违规 svg(位置:style 属性里的外部 url(…))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+stdout | test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:<style> 块里的外部 url(…)
+[场景] 违规 svg(位置:<style> 块里的外部 url(…))→ build | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 1
+
+ ✓ test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:style 属性里的外部 url(…) 53ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 属性与样式里指向外部的引用仍被拒:<style> 块里的外部 url(…) 47ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 同一类情形的其他写法也被拒:xlink:href 指向外部 0ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 同一类情形的其他写法也被拒:大写的 <SCRIPT 0ms
+ ✓ test/assets.test.ts > svg 只检查不改写 > 同一类情形的其他写法也被拒:data: 地址 0ms
+
+ Test Files  1 passed (1)
+      Tests  45 passed (45)
+   Start at  11:55:44
+   Duration  3.44s (tests 80%, import 16%, transform 4%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T11:55:48+09:00
+bytes: 17423

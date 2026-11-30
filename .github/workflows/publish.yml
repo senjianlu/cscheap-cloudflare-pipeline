@@ -1,0 +1,127 @@
+# 可复用的发布工作流:内容仓调用它,把内容校验、编译并发布到 Cloudflare D1 / R2。
+# 用法与各输入的说明见 docs/architecture/usage.md。本文件不含任何使用方的取值。
+name: 发布内容
+
+on:
+  workflow_call:
+    inputs:
+      pipeline-ref:
+        description: 本仓的 tag 或提交号;必须与调用方 uses 里 @ 后面写的引用一致(可复用工作流在运行时拿不到自己被引用的版本)
+        required: true
+        type: string
+      channels:
+        description: 要发布的频道,空格分隔(须是内容仓 site.json 的 channels 里的名字)
+        required: true
+        type: string
+      database:
+        description: 目标 D1 库的标识
+        required: true
+        type: string
+      bucket:
+        description: 目标 R2 桶的名字
+        required: true
+        type: string
+      content-path:
+        description: 内容根目录(site.json 所在目录)在内容仓里的路径
+        required: false
+        type: string
+        default: .
+      activate:
+        description: 发布后是否切换频道指针;false 只写到就绪
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        description: Cloudflare 账户标识
+        required: true
+      CLOUDFLARE_API_TOKEN:
+        description: API 令牌;需要目标库的编辑权限与目标桶的读写权限
+        required: true
+
+permissions:
+  contents: read
+
+# 同一个目标库的发布排队执行,不取消正在运行的那次。
+concurrency:
+  group: content-publish-${{ inputs.database }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PIPELINE_DIR: ${{ github.workspace }}/.pipeline
+      CONTENT_DIR: ${{ github.workspace }}/content-repo/${{ inputs.content-path }}
+    steps:
+      - name: 检出内容仓
+        uses: actions/checkout@v4
+        with:
+          path: content-repo
+
+      # 本仓是公开仓,不需要额外权限。引用取调用方传入的 pipeline-ref,使工作流与执行的代码是同一个版本。
+      - name: 检出管线
+        uses: actions/checkout@v4
+        with:
+          repository: senjianlu/cscheap-cloudflare-pipeline
+          ref: ${{ inputs.pipeline-ref }}
+          path: .pipeline
+
+      # 版本取自管线 package.json 的 packageManager 字段。
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: .pipeline/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .pipeline/.nvmrc
+          cache: pnpm
+          cache-dependency-path: .pipeline/pnpm-lock.yaml
+
+      # 按管线自己的锁文件安装(不走 git 依赖,所以依赖版本与管线仓的 CI 一致);prepare 脚本完成构建。
+      - name: 安装并构建管线
+        working-directory: .pipeline
+        run: pnpm install --frozen-lockfile
+
+      - name: 校验内容
+        run: node "$PIPELINE_DIR/dist/cli.js" validate "$CONTENT_DIR"
+
+      - name: 应用数据库迁移
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DATABASE: ${{ inputs.database }}
+        run: node "$PIPELINE_DIR/dist/cli.js" migrate --database "$DATABASE"
+
+      # 逐个频道 build 再 publish。某个频道失败不影响其余频道,但整个任务以失败结束。
+      - name: 构建并发布各频道
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CHANNELS: ${{ inputs.channels }}
+          DATABASE: ${{ inputs.database }}
+          BUCKET: ${{ inputs.bucket }}
+          ACTIVATE: ${{ inputs.activate }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          failed=""
+          for channel in $CHANNELS; do
+            echo "::group::频道 $channel"
+            out="$RUNNER_TEMP/bundle-$channel"
+            rm -rf "$out"
+            flags=()
+            if [ "$ACTIVATE" != "true" ]; then flags+=(--no-activate); fi
+            if node "$PIPELINE_DIR/dist/cli.js" build "$CONTENT_DIR" --channel "$channel" --commit "$COMMIT" --out "$out" \
+              && node "$PIPELINE_DIR/dist/cli.js" publish "$out" --database "$DATABASE" --bucket "$BUCKET" "${flags[@]}"; then
+              echo "频道 $channel 发布成功"
+            else
+              echo "::error::频道 $channel 发布失败"
+              failed="$failed $channel"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "发布失败的频道:$failed"
+            exit 1
+          fi

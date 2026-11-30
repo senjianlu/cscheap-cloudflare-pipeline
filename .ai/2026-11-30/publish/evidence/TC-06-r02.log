@@ -1,0 +1,123 @@
+# rawf-evidence v1
+tc: TC-06
+label: r02
+cmd: pnpm exec vitest run test/publish-conflict.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 258232b4a36c09acc67be6ac264b09663b93681d dirty
+started: 2026-11-30T12:16:21+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/publish-conflict.test.ts
+[场景] 合法仓 → 版本包 A | 命令: build <合法仓> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/publish-conflict.test.ts
+[场景] 改过正文的仓 → 版本包 B | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/publish-conflict.test.ts
+[场景] 第三个版本包 C | 命令: build <临时目录> --channel production --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --out <临时目录> | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 的写入阶段:B 退出 1,指针保持别人写入的值,B 的版本行为 ready
+[场景] 发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 的写入阶段:B 退出 1,指针保持别人写入的值,B 的版本行为 ready
+[场景] (B 写入期间)别的进程发布 C | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 的写入阶段:B 退出 1,指针保持别人写入的值,B 的版本行为 ready
+[场景] 发布 B(写入阶段被别的发布抢先) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 1 | 原因码: conflict
+
+ ✓ test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 的写入阶段:B 退出 1,指针保持别人写入的值,B 的版本行为 ready 1779ms
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 激活前一刻:B 退出 1,指针保持别人写入的值,B 的版本行为 ready
+[场景] 发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 激活前一刻:B 退出 1,指针保持别人写入的值,B 的版本行为 ready
+[场景] 发布 C(只写到就绪) | 命令: publish <目录> --database test-database --bucket test-bucket --no-activate | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 激活前一刻:B 退出 1,指针保持别人写入的值,B 的版本行为 ready
+[场景] (B 激活前一刻)别的进程把指针指向 C | 命令: rollback --database test-database --source example --channel production --to <releaseId> | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 激活前一刻:B 退出 1,指针保持别人写入的值,B 的版本行为 ready
+[场景] 发布 B(激活前一刻被抢先) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 1 | 原因码: conflict
+
+ ✓ test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 别的切换发生在 B 激活前一刻:B 退出 1,指针保持别人写入的值,B 的版本行为 ready 1648ms
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 首次激活时别的发布先建了指针:同样判为冲突
+[场景] (B 首次激活前一刻)别的进程发布 C | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 首次激活时别的发布先建了指针:同样判为冲突
+[场景] 发布 B(首次激活被抢先) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 1 | 原因码: conflict
+
+ ✓ test/publish-conflict.test.ts > 冲突:发布 B 开始之后、激活之前,别的发布切换了指针 > 首次激活时别的发布先建了指针:同样判为冲突 1105ms
+stdout | test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 按请求逐个交替执行:双方都退出 0,最终内容与单次发布相同
+[场景] 基准:单次发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 按请求逐个交替执行:双方都退出 0,最终内容与单次发布相同
+[场景] 进程一发布 A(逐请求交替) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 按请求逐个交替执行:双方都退出 0,最终内容与单次发布相同
+[场景] 进程二发布 A(逐请求交替) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 按请求逐个交替执行:双方都退出 0,最终内容与单次发布相同 2377ms
+stdout | test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 其中一个在另一个已就绪并激活后才写完:双方都退出 0,已就绪版本的行没有被改动
+[场景] 基准:单次发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 其中一个在另一个已就绪并激活后才写完:双方都退出 0,已就绪版本的行没有被改动
+[场景] 进程一发布 A(先完成) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 其中一个在另一个已就绪并激活后才写完:双方都退出 0,已就绪版本的行没有被改动
+[场景] 进程二发布 A(中途停下,等对方激活后再继续) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 其中一个在另一个已就绪并激活后才写完:双方都退出 0,已就绪版本的行没有被改动 2738ms
+stdout | test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 版本就绪之后,迟到的批量写入影响 0 行(条件在语句里,由数据库判定)
+[场景] 发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-conflict.test.ts > 两个进程交错发布同一个版本包 > 版本就绪之后,迟到的批量写入影响 0 行(条件在语句里,由数据库判定) 1365ms
+stdout | test/publish-conflict.test.ts > 其他情形 > 同一个已就绪的版本换一个空桶再发布:新桶里资源与清单齐全,库不变
+[场景] 发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 其他情形 > 同一个已就绪的版本换一个空桶再发布:新桶里资源与清单齐全,库不变
+[场景] 发布 A 到另一个空桶 | 命令: publish <目录> --database test-database --bucket second-bucket | 退出码: 0
+
+ ✓ test/publish-conflict.test.ts > 其他情形 > 同一个已就绪的版本换一个空桶再发布:新桶里资源与清单齐全,库不变 1615ms
+stdout | test/publish-conflict.test.ts > 其他情形 > 激活请求已提交而响应丢失、随后的回读也失败:退出 1、原因码 outcome-unknown;重跑后报告实际结果
+[场景] 发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 其他情形 > 激活请求已提交而响应丢失、随后的回读也失败:退出 1、原因码 outcome-unknown;重跑后报告实际结果
+[场景] 发布 B(激活响应丢失,回读也失败) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 1 | 原因码: outcome-unknown
+
+stdout | test/publish-conflict.test.ts > 其他情形 > 激活请求已提交而响应丢失、随后的回读也失败:退出 1、原因码 outcome-unknown;重跑后报告实际结果
+[场景] 发布 B(重跑) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-conflict.test.ts > 其他情形 > 激活请求已提交而响应丢失、随后的回读也失败:退出 1、原因码 outcome-unknown;重跑后报告实际结果 1416ms
+stdout | test/publish-conflict.test.ts > 其他情形 > 激活请求没有到达服务端、回读也失败:同样是 outcome-unknown;重跑后完成切换
+[场景] 发布 A | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 其他情形 > 激活请求没有到达服务端、回读也失败:同样是 outcome-unknown;重跑后完成切换
+[场景] 发布 B(激活请求与回读都失败) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 1 | 原因码: outcome-unknown
+
+stdout | test/publish-conflict.test.ts > 其他情形 > 激活请求没有到达服务端、回读也失败:同样是 outcome-unknown;重跑后完成切换
+[场景] 发布 B(重跑) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-conflict.test.ts > 其他情形 > 激活请求没有到达服务端、回读也失败:同样是 outcome-unknown;重跑后完成切换 1314ms
+stdout | test/publish-conflict.test.ts > 其他情形 > 被改过一个字节的版本包:在发任何请求之前被拒
+[场景] 发布被改过一个字节的版本包 | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 1 | 原因码: bundle-invalid
+
+ ✓ test/publish-conflict.test.ts > 其他情形 > 被改过一个字节的版本包:在发任何请求之前被拒 168ms
+stdout | test/publish-conflict.test.ts > 其他情形 > --no-activate:写到就绪但不动指针;之后不带该选项再发布即激活
+[场景] 发布 A --no-activate | 命令: publish <目录> --database test-database --bucket test-bucket --no-activate | 退出码: 0
+
+stdout | test/publish-conflict.test.ts > 其他情形 > --no-activate:写到就绪但不动指针;之后不带该选项再发布即激活
+[场景] 再发布 A(激活) | 命令: publish <目录> --database test-database --bucket test-bucket | 退出码: 0
+
+ ✓ test/publish-conflict.test.ts > 其他情形 > --no-activate:写到就绪但不动指针;之后不带该选项再发布即激活 964ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  12:16:22
+   Duration  18.87s (tests 94%, import 5%, transform 1%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T12:16:41+09:00
+bytes: 11273

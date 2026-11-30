@@ -234,6 +234,49 @@ describe('svg 只检查不改写', () => {
     expect(built.code).toBe(0);
   });
 
+  // 指向外部的引用只在它起作用的位置找:href 看标签属性,url(…) 看 <style> 块、style 属性与表现属性的值。
+  it.each([
+    ['<text> 里的 url(x) 与 href=x 字样', '<text x="1" y="8">Use url(x) or href=x here</text>'],
+    [
+      '<title>、<desc> 里的外部地址字样',
+      '<title>href="https://example.com/a.svg"</title><desc>fill: url(https://example.com/p.svg#g)</desc>',
+    ],
+    [
+      '<text> 里的字样,另有内部引用的属性',
+      '<use href="#dot"/><text x="1" y="8">href=other.svg url(other.svg#x)</text>',
+    ],
+    [
+      '<tspan> 里的 url(…) 字样',
+      '<text x="1" y="8"><tspan>background: url("https://example.com/x.png")</tspan></text>',
+    ],
+  ])('图里的文字不算指向外部的引用:%s', async (name, inner) => {
+    const content = wrap(inner);
+    expect(svgRejection(Buffer.from(content))).toBeUndefined();
+    const repo = variant((edit) => edit.write('assets/diagram.svg', content));
+    const built = await build(`合法 svg(文字:${name})→ build`, repo.dir);
+    expect(built.errors).toEqual([]);
+    expect(built.code).toBe(0);
+  });
+
+  it.each([
+    [
+      '属性里的外部 href(图里另有同样字样的文字)',
+      wrap('<text>href=x</text><image href="https://example.com/t.png"/>'),
+      /href/,
+    ],
+    ['单引号的外部 href', wrap("<use href='other.svg#icon'/>"), /href/],
+    ['表现属性里的外部 url(…)(图里另有文字)', wrap('<text>url(x)</text><rect fill="url(paint.svg#g)"/>'), /url/],
+    ['style 属性里的外部 url(…)', wrap('<rect style="filter:url(https://example.com/f.svg#b)"/>'), /url/],
+    ['<style> 块里的外部 url(…)', wrap('<style>rect { mask: url(m.svg#m); }</style><text>plain</text>'), /url/],
+  ])('属性与样式里指向外部的引用仍被拒:%s', async (name, content, message) => {
+    expect(svgRejection(Buffer.from(content))).toMatch(/外部/);
+    expect(svgRejection(Buffer.from(content))).toMatch(message);
+    const repo = variant((edit) => edit.write('assets/diagram.svg', content));
+    const built = await build(`违规 svg(位置:${name})→ build`, repo.dir);
+    expect(built.code).toBe(1);
+    expect(existsSync(built.out)).toBe(false);
+  });
+
   it.each([
     ['xlink:href 指向外部', wrap('<use xlink:href="other.svg#icon"/>')],
     ['大写的 <SCRIPT', wrap('<SCRIPT>x</SCRIPT>')],

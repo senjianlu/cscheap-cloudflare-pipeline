@@ -1,7 +1,7 @@
 # 接入方式
 
-> **状态**:校验与编译的命令行(`validate`、`build`)已实现;发布的命令行与可复用 GitHub 工作流尚未实现,
-> 工作流输入与所需密钥的名称待发布任务确定后补入本文。首批使用方接入前不打 tag。
+> **状态**:校验与编译的命令行(`validate`、`build`)、发布的命令行(`migrate`、`publish`、`rollback`)与可复用
+> GitHub 工作流都已实现;工作流尚未被内容仓实际调用过。首批使用方接入前不打 tag。
 
 ## 引用契约
 
@@ -39,7 +39,72 @@ content-pipeline build . --channel production --commit <40 位提交号> --out <
 ```
 
 退出码:0 = 成功,1 = 有校验或编译错误(`build` 不写任何输出),2 = 用法或环境错误。校验规则、编译规则与版本包的
-内容见 [pipeline.md](pipeline.md)。两个命令都只读内容仓,不访问网络,不需要任何凭据。
+内容见 [pipeline.md](pipeline.md)。这两个命令都只读内容仓,不访问网络,不需要任何凭据。
+
+发布侧的三个命令经 Cloudflare REST API 访问目标库与目标桶:
+
+```bash
+# 把尚未应用的迁移应用到目标库(重复运行无副作用;每次发布之前运行)
+content-pipeline migrate --database <D1 库标识>
+
+# 把版本包写入 D1 / R2,核对后置为就绪并切换频道指针;--no-activate 只写到就绪
+content-pipeline publish <版本包目录> --database <D1 库标识> --bucket <R2 桶名> [--no-activate]
+
+# 把指针指向目标版本;不给 --to 时取指针的上一个版本。只改指针,不删数据
+content-pipeline rollback --database <D1 库标识> --source <来源> --channel <频道> [--to <releaseId>]
+```
+
+- 目标由参数给出,不写进版本包;同一个版本包可以发布到不同的库与桶。
+- 账户标识与令牌只从环境变量 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN` 读取,不接受命令行参数,不写日志。
+  令牌需要目标库的编辑权限与目标桶的读写权限。缺环境变量时以 2 退出。
+- 退出码:0 = 成功;1 = 发布被拒或失败(含激活冲突),标准错误里有原因码与停在哪一步;2 = 用法或环境错误。
+- `publish` 中断或失败后,**原样重跑同一条命令**即可继续;同一个版本包重复发布结果相同。
+  步骤、原因码、重试与并发的规则见 [publishing.md](publishing.md)。
+
+## 可复用工作流
+
+内容仓不必自己安装命令行:调用本仓的 `.github/workflows/publish.yml` 即可完成「校验 → 迁移 → 逐频道构建并发布」。
+
+```yaml
+# 内容仓的 .github/workflows/publish.yml(片段)。尖括号里的值由使用方填写。
+on:
+  push:
+    branches: [main]
+
+jobs:
+  publish:
+    uses: <本仓的 owner/仓库名>/.github/workflows/publish.yml@<tag>
+    with:
+      pipeline-ref: <tag>            # 必须与上一行 @ 后面的引用一致
+      channels: preview production
+      database: <D1 库标识>
+      bucket: <R2 桶名>
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+```
+
+| 输入 | 必填 | 说明 |
+|---|---|---|
+| `pipeline-ref` | 是 | 本仓的 tag 或提交号。可复用工作流在运行时拿不到自己被引用的版本,所以由调用方显式传入;**必须与 `uses:` 里 `@` 后面写的引用一致**,这样工作流文件与它检出并执行的代码才是同一个版本 |
+| `channels` | 是 | 要发布的频道,空格分隔;须是 `site.json` 的 `channels` 里的名字 |
+| `database` | 是 | 目标 D1 库的标识 |
+| `bucket` | 是 | 目标 R2 桶的名字 |
+| `content-path` | 否 | 内容根目录(`site.json` 所在目录)在内容仓里的路径;默认仓根 |
+| `activate` | 否 | 发布后是否切换频道指针;默认 `true`,`false` 只写到就绪 |
+
+| 密钥 | 说明 |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 账户标识 |
+| `CLOUDFLARE_API_TOKEN` | API 令牌;需要目标库的编辑权限与目标桶的读写权限。建议为内容仓的 CI 单独建一个权限收窄的令牌 |
+
+行为:
+
+- 工作流检出内容仓与本仓(`pipeline-ref`),按**本仓的锁文件**安装依赖并构建,再运行命令行;不经 git 依赖安装,
+  所以依赖版本与本仓 CI 一致。版本包的提交号取触发工作流的那次提交。
+- `validate` 失败时不发布任何频道。某个频道构建或发布失败不影响其余频道,但整个任务以失败结束。
+- 对同一个 `database` 设了并发组:同一目标的发布排队执行,不取消正在运行的那次。
+- 任务失败后重新运行即可:已完成的写入只会被确认一遍。
 
 ## 内容仓的文件
 
@@ -111,3 +176,4 @@ JSON Schema 只覆盖结构;取值集合来自 `site.json` 的规则与跨字段
 | `pnpm run gen:schemas` | 从 `contract/` 重新生成 `schemas/` |
 | `pnpm run check:schemas` | 核对 `schemas/` 与重新生成的结果无差异 |
 | `pnpm run smoke:consumer` | 把本仓打包装进独立项目,离线完成类型检查,并用安装得到的命令行对样本仓运行 `validate` 与 `build` |
+| `bash scripts/remote-check.sh` | 对一个**测试用**的 D1 库与 R2 桶经真实接口跑一遍迁移、发布、读回比对、回滚与重复发布,结束时删掉测试数据。需要环境变量 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`、`REMOTE_CHECK_DATABASE`(测试库的名字或标识)、`REMOTE_CHECK_BUCKET`;不在 CI 里运行 |

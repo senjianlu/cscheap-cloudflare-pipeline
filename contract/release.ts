@@ -515,6 +515,60 @@ export function rowParams(table: TableName, row: Record<string, unknown>): (stri
 /** objects 是内容寻址且不可变的:同一摘要已存在则跳过。参数顺序同 insertSql('objects')。 */
 export const INSERT_OBJECT_SQL = `${insertSql('objects')} ON CONFLICT (sha256) DO NOTHING`;
 
+/** 版本行的幂等插入:同一 release_id 已存在则不动。参数顺序同 insertSql('releases')。 */
+export const INSERT_RELEASE_SQL = insertSql('releases').replace('INSERT INTO', 'INSERT OR IGNORE INTO');
+
+/** 读版本行(发布入口与就绪后的回读)。参数:?1 release_id。 */
+export const READ_RELEASE_SQL = `SELECT release_id, source, channel, status, assets_verified, expected
+FROM releases WHERE release_id = ?1`;
+
+/** 可批量写入的表:`objects` 与八张带 release_id 的表。 */
+export type BatchTable = 'objects' | (typeof RELEASE_SCOPED_TABLES)[number];
+
+function isReleaseScoped(table: BatchTable): table is (typeof RELEASE_SCOPED_TABLES)[number] {
+  return (RELEASE_SCOPED_TABLES as readonly string[]).includes(table);
+}
+
+/** 批量写入时一行在 JSON 数组里的列:带 release_id 的表省略该列(由语句的 ?2 统一给出)。 */
+export function batchColumns(table: BatchTable): readonly string[] {
+  const columns: readonly string[] = TABLES[table].columns;
+  return isReleaseScoped(table) ? columns.filter((column) => column !== 'release_id') : columns;
+}
+
+/** 行对象 → 批量写入用的值数组(顺序同 batchColumns;取值规则同 rowParams)。 */
+export function batchRowValues(table: BatchTable, row: Record<string, unknown>): (string | number | null)[] {
+  const values = rowParams(table, row);
+  const columns: readonly string[] = TABLES[table].columns;
+  return isReleaseScoped(table) ? values.filter((_, index) => columns[index] !== 'release_id') : values;
+}
+
+/**
+ * 幂等的批量插入:一个 JSON 参数装多行(`[[列值…], …]`,列顺序同 batchColumns),按主键 `INSERT OR IGNORE`。
+ * - `objects`:参数 ?1 = 行的 JSON 数组;不带任何条件(它在版本行之前写入,且跨版本共享)。
+ * - 八张带 release_id 的表:参数 ?1 = 行的 JSON 数组,?2 = release_id。同一条语句里要求该版本行存在且
+ *   `status = 'writing'`,由数据库原子判定:版本一旦 ready,迟到的写入影响 0 行。
+ * 版本行自身用 INSERT_RELEASE_SQL,不走这里。
+ */
+export function batchInsertSql(table: BatchTable): string {
+  const { name, columns } = TABLES[table];
+  const scoped = isReleaseScoped(table);
+  let position = 0;
+  const values = columns.map((column) =>
+    scoped && column === 'release_id' ? '?2' : `json_extract(j.value, '$[${position++}]')`,
+  );
+  const guard = scoped ? `\nWHERE EXISTS (SELECT 1 FROM releases WHERE release_id = ?2 AND status = 'writing')` : '';
+  return `INSERT OR IGNORE INTO ${name} (${columns.join(', ')})\nSELECT ${values.join(', ')}\nFROM json_each(?1) AS j${guard}`;
+}
+
+/** 该版本在八张表里的实际行数与被引用的不同正文对象数(就绪失败时用来报告差异)。参数:?1 release_id。 */
+export const COUNT_RELEASE_ROWS_SQL = `SELECT
+${RELEASE_SCOPED_TABLES.map((table) => `  (SELECT COUNT(*) FROM ${TABLES[table].name} WHERE release_id = ?1) AS ${table},`).join('\n')}
+  (SELECT COUNT(DISTINCT object_sha256) FROM entry_locales
+   WHERE release_id = ?1 AND object_sha256 IS NOT NULL) AS objects`;
+
+/** 迁移记录表:只存已应用的迁移文件名与时间。由 `migrate` 命令创建与写入,不属于内容契约的表。 */
+export const MIGRATIONS_TABLE = 'pipeline_migrations';
+
 /**
  * 资源核对完成(实现方案 §4 第 2 步末尾)。参数:?1 release_id。
  * 只在版本仍为 writing 时生效;这是版本行仅有的两次更新之一。

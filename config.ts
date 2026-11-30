@@ -41,3 +41,19 @@ export function loadSite(root: string): SiteLoad {
     };
   }
 }
+
+/** 发布侧命令所需的环境变量名:账户标识与令牌只从环境变量读取,不接受命令行参数,不写日志。 */
+export const ACCOUNT_ENV = 'CLOUDFLARE_ACCOUNT_ID';
+export const TOKEN_ENV = 'CLOUDFLARE_API_TOKEN';
+
+export type CredentialsLoad =
+  | { readonly ok: true; readonly credentials: { readonly accountId: string; readonly token: string } }
+  | { readonly ok: false; readonly missing: string[] };
+
+/** 从环境变量读取 Cloudflare 的账户标识与令牌;缺哪个报哪个的**名称**。 */
+export function loadCredentials(env: Readonly<Record<string, string | undefined>>): CredentialsLoad {
+  const accountId = env[ACCOUNT_ENV]?.trim() ?? '';
+  const token = env[TOKEN_ENV]?.trim() ?? '';
+  const missing = [...(accountId === '' ? [ACCOUNT_ENV] : []), ...(token === '' ? [TOKEN_ENV] : [])];
+  return missing.length > 0 ? { ok: false, missing } : { ok: true, credentials: { accountId, token } };
+}

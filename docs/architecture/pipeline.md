@@ -152,7 +152,7 @@ assets/                        仓级资源
 | 脚本 | 含 `<script` |
 | 事件属性 | 含 `on…=` 形式的属性 |
 | 外来内容 | 含 `<foreignObject` |
-| 指向外部的引用 | `href`(含 `xlink:href`)的值不是 `#` 开头的内部引用;或样式与表现属性(`fill`、`filter`、`style`、`<style>` 等)里的 `url(…)` 不是 `#` 开头的内部引用(纯内部的 `url(#id)` 放行);或样式上下文里出现 CSS 的 `@import`(不论写成 `url(…)` 还是带引号的地址)。样式上下文只指 `<style>…</style>` 块的内容与 `style="…"` 属性的值;`<text>`、`<title>`、`<desc>` 等处的文字里出现 `@import` 字样不算 |
+| 指向外部的引用 | 标签的 `href`(含 `xlink:href`)**属性**的值不是 `#` 开头的内部引用;或 `<style>` 块、`style` 属性与表现属性(`fill`、`filter` 等)的值里的 `url(…)` 不是 `#` 开头的内部引用(纯内部的 `url(#id)` 放行);或样式上下文里出现 CSS 的 `@import`(不论写成 `url(…)` 还是带引号的地址)。这三种写法都只在它起作用的位置找——开始标签的文本(标签名与属性),以及 `<style>…</style>` 块的内容与 `style="…"` 属性的值;`<text>`、`<title>`、`<desc>` 等处的文字里出现 `href=`、`url(…)`、`@import` 字样不算 |
 
 ## 构建版本包
 
@@ -171,6 +171,6 @@ assets/                        仓级资源
 
 ## 尚未实现
 
-- 写入 D1 / R2、指针切换、回滚、清理,以及可复用 GitHub 工作流(发布任务)。
+- 清理旧版本。(写入 D1 / R2、指针切换、回滚与可复用 GitHub 工作流已实现,见 [publishing.md](publishing.md) 与 [usage.md](usage.md)。)
 - 从接口描述生成页面(`generated` 类型)。
 - 依赖历史的规则;svg 的清洗改写;正文里的远程图片;增量构建与缓存。

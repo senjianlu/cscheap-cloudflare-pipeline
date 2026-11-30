@@ -27,8 +27,8 @@
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc cli.ts contract/index.ts --outDir dist --rootDir . --declaration --module nodenext --moduleResolution nodenext --target es2022 --lib es2023 --strict --noUncheckedIndexedAccess --rewriteRelativeImportExtensions --verbatimModuleSyntax --skipLibCheck",
     "prepare": "node --run build",
-    "lint": "eslint . && prettier --check \"contract/**/*.ts\" \"validate/**/*.ts\" \"compile/**/*.ts\" \"bundle/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
-    "format": "prettier --write \"contract/**/*.ts\" \"validate/**/*.ts\" \"compile/**/*.ts\" \"bundle/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
+    "lint": "eslint . && prettier --check \"contract/**/*.ts\" \"validate/**/*.ts\" \"compile/**/*.ts\" \"bundle/**/*.ts\" \"publish/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
+    "format": "prettier --write \"contract/**/*.ts\" \"validate/**/*.ts\" \"compile/**/*.ts\" \"bundle/**/*.ts\" \"publish/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{ts,mjs}\" package.json tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check:static": "pnpm lint && pnpm typecheck",
     "test": "vitest run",

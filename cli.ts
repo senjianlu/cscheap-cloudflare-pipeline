@@ -1,12 +1,20 @@
 #!/usr/bin/env node
-// 命令行入口:validate(只校验)与 build(校验通过后按频道编译并写出版本包)。
-// 退出码:0 = 成功;1 = 有校验或编译错误;2 = 用法或环境错误(缺参数、目录不存在、未知选项等)。
+// 命令行入口:validate(只校验)、build(校验通过后按频道编译并写出版本包),以及发布侧的
+// migrate(应用 D1 迁移)、publish(把版本包写入 D1 / R2 并切换指针)、rollback(把指针指回某个版本)。
+// 退出码:0 = 成功;1 = 有校验或编译错误,或发布被拒、失败(含冲突);
+// 2 = 用法或环境错误(缺参数、目录不存在、未知选项、缺环境变量等)。
 import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { buildBundle } from './bundle/build.ts';
 import { projectChannel } from './bundle/project.ts';
 import { writeBundle } from './bundle/write.ts';
+import { loadCredentials } from './config.ts';
+import type { Credentials, Runtime } from './publish/client.ts';
+import { PublishFailure } from './publish/failure.ts';
+import { migrate } from './publish/migrate.ts';
+import { publishBundle } from './publish/publish.ts';
+import { rollback } from './publish/rollback.ts';
 import { checkChannel } from './validate/channel.ts';
 import { checkRepo } from './validate/cross.ts';
 import { type Issue, countIssues, formatIssue, sortIssues } from './validate/issues.ts';
@@ -17,19 +25,36 @@ export interface CliIo {
   stderr(text: string): void;
 }
 
+/** 发布侧命令的运行环境:环境变量、出站请求、时钟与等待都可注入(测试不访问真网)。 */
+export interface CliRuntime extends Runtime {
+  readonly env: Readonly<Record<string, string | undefined>>;
+  /** 迁移目录;缺省为随包分发的 migrations/。 */
+  readonly migrationsDir?: string;
+}
+
 const USAGE = `用法:
   validate <仓目录> [--json]
       按契约校验内容仓,并对 site.json 配置的每个频道做检查。
   build <仓目录> --channel <频道> --commit <提交号> --out <目录>
       校验通过后按指定频道编译,把版本包写到 <目录>(必须不存在或为空)。
+  migrate --database <D1 库标识>
+      把尚未应用的迁移按文件名顺序应用到目标库;重复运行无副作用。
+  publish <版本包目录> --database <D1 库标识> --bucket <R2 桶名> [--no-activate]
+      把版本包写入 D1 / R2,核对后置为就绪并切换频道指针;--no-activate 只写到就绪。
+      中断或失败后原样重跑同一条命令即可继续。
+  rollback --database <D1 库标识> --source <来源> --channel <频道> [--to <releaseId>]
+      把指针指向目标版本;不给 --to 时取指针的上一个版本。只改指针,不删数据。
 
-退出码:0 = 成功;1 = 有校验或编译错误;2 = 用法或环境错误。`;
+migrate、publish、rollback 从环境变量 CLOUDFLARE_ACCOUNT_ID 与 CLOUDFLARE_API_TOKEN 读取账户标识与令牌。
+
+退出码:0 = 成功;1 = 有校验或编译错误,或发布被拒、失败(含冲突);2 = 用法或环境错误。`;
 
 const EXIT_OK = 0;
 const EXIT_INVALID = 1;
 const EXIT_USAGE = 2;
 
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
+const RELEASE_ID_PATTERN = /^[0-9a-f]{64}$/;
 
 class UsageError extends Error {}
 
@@ -144,8 +169,104 @@ const defaultIo: CliIo = {
   stderr: (text) => void process.stderr.write(text),
 };
 
+const defaultRuntime: CliRuntime = {
+  env: process.env,
+  fetch: (input, init) => fetch(input, init),
+  now: () => new Date(),
+  sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+};
+
+function requireCredentials(runtime: CliRuntime): Credentials {
+  const loaded = loadCredentials(runtime.env);
+  if (!loaded.ok) throw new UsageError(`缺少环境变量:${loaded.missing.join('、')}`);
+  return loaded.credentials;
+}
+
+function requireOption(value: string | undefined, name: string): string {
+  if (value === undefined || value === '') throw new UsageError(`缺少选项:--${name}`);
+  return value;
+}
+
+type Values = Record<string, string | boolean | undefined>;
+
+function rejectOptions(command: string, values: Values, names: readonly string[]): void {
+  const given = names.filter((name) => values[name] !== undefined);
+  if (given.length > 0) throw new UsageError(`${command} 不接受 ${given.map((name) => `--${name}`).join('、')}`);
+}
+
+const PUBLISH_COMMANDS = ['migrate', 'publish', 'rollback'] as const;
+type PublishCommand = (typeof PUBLISH_COMMANDS)[number];
+
+/** 发布侧的三个命令。失败(PublishFailure)时输出原因码与停在哪一步,返回 1。 */
+async function runPublishCommand(
+  command: PublishCommand,
+  positionals: readonly string[],
+  values: Values,
+  io: CliIo,
+  runtime: CliRuntime,
+): Promise<number> {
+  const text = (name: string): string | undefined => {
+    const value = values[name];
+    return typeof value === 'string' ? value : undefined;
+  };
+  rejectOptions(command, values, ['json', 'commit', 'out']);
+  const log = (line: string): void => io.stdout(`${line}\n`);
+  const started = runtime.now().getTime();
+  try {
+    if (command === 'migrate') {
+      rejectOptions(command, values, ['bucket', 'no-activate', 'source', 'channel', 'to']);
+      if (positionals.length > 0) throw new UsageError(`多余的参数:${positionals.join(' ')}`);
+      const database = requireOption(text('database'), 'database');
+      const credentials = requireCredentials(runtime);
+      await migrate(
+        { database, ...(runtime.migrationsDir === undefined ? {} : { migrationsDir: runtime.migrationsDir }) },
+        { runtime, credentials, log },
+      );
+    } else if (command === 'publish') {
+      rejectOptions(command, values, ['source', 'channel', 'to']);
+      const [bundleArg, ...extra] = positionals;
+      if (bundleArg === undefined) throw new UsageError('缺少参数:<版本包目录>');
+      if (extra.length > 0) throw new UsageError(`多余的参数:${extra.join(' ')}`);
+      const bundleDir = resolve(bundleArg);
+      if (!isDirectory(bundleDir)) throw new UsageError(`版本包目录不存在:${bundleArg}`);
+      const database = requireOption(text('database'), 'database');
+      const bucket = requireOption(text('bucket'), 'bucket');
+      const credentials = requireCredentials(runtime);
+      const result = await publishBundle(
+        { bundleDir, database, bucket, activate: values['no-activate'] !== true },
+        { runtime, credentials, log },
+      );
+      io.stdout(
+        `发布完成:版本 ${result.releaseId}${result.activation === 'skipped' ? '(已就绪,未激活)' : ''},` +
+          `耗时 ${runtime.now().getTime() - started} ms\n`,
+      );
+    } else {
+      rejectOptions(command, values, ['bucket', 'no-activate']);
+      if (positionals.length > 0) throw new UsageError(`多余的参数:${positionals.join(' ')}`);
+      const database = requireOption(text('database'), 'database');
+      const source = requireOption(text('source'), 'source');
+      const channel = requireOption(text('channel'), 'channel');
+      const to = text('to');
+      if (to !== undefined && !RELEASE_ID_PATTERN.test(to)) {
+        throw new UsageError('--to 必须是 64 位小写十六进制的 releaseId');
+      }
+      const credentials = requireCredentials(runtime);
+      await rollback({ database, source, channel, ...(to === undefined ? {} : { to }) }, { runtime, credentials, log });
+    }
+    return EXIT_OK;
+  } catch (error) {
+    if (!(error instanceof PublishFailure)) throw error;
+    io.stderr(`失败:原因码 ${error.reason},停在步骤「${error.step}」:${error.message}\n`);
+    return EXIT_INVALID;
+  }
+}
+
 /** 运行命令行;返回退出码。`argv` 不含 node 与脚本路径。 */
-export async function main(argv: readonly string[], io: CliIo = defaultIo): Promise<number> {
+export async function main(
+  argv: readonly string[],
+  io: CliIo = defaultIo,
+  runtime: CliRuntime = defaultRuntime,
+): Promise<number> {
   try {
     let parsed;
     try {
@@ -158,14 +279,26 @@ export async function main(argv: readonly string[], io: CliIo = defaultIo): Prom
           channel: { type: 'string' },
           commit: { type: 'string' },
           out: { type: 'string' },
+          database: { type: 'string' },
+          bucket: { type: 'string' },
+          'no-activate': { type: 'boolean' },
+          source: { type: 'string' },
+          to: { type: 'string' },
         },
       });
     } catch (error) {
       throw new UsageError(error instanceof Error ? error.message : '参数不合法');
     }
-    const [command, repoArg, ...extra] = parsed.positionals;
+    const [command, ...rest] = parsed.positionals;
+    if ((PUBLISH_COMMANDS as readonly string[]).includes(command ?? '')) {
+      return await runPublishCommand(command as PublishCommand, rest, parsed.values, io, runtime);
+    }
+    const [repoArg, ...extra] = rest;
     const { json, channel, commit, out } = parsed.values;
-    if (command !== 'validate' && command !== 'build') throw new UsageError('缺少命令:validate 或 build');
+    if (command !== 'validate' && command !== 'build') {
+      throw new UsageError('缺少命令:validate、build、migrate、publish 或 rollback');
+    }
+    rejectOptions(command, parsed.values, ['database', 'bucket', 'no-activate', 'source', 'to']);
     if (repoArg === undefined) throw new UsageError('缺少参数:<仓目录>');
     if (extra.length > 0) throw new UsageError(`多余的参数:${extra.join(' ')}`);
     const repoDir = resolve(repoArg);

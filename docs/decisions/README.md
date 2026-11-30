@@ -42,3 +42,4 @@ CHANGELOG 1.3.0 及更早条目不回改,其中的 `docs/decisions/00NN` 即今
 - [0002](0002-envelope-and-type-registry.md):内容单元 = 公共信封 + 类型注册表;取值集合来自使用方配置
 - [0003](0003-versioned-d1-tables.md):D1 用「版本化的单表多类型 + 内容寻址正文 + 频道指针」,资源放 R2
 - [0004](0004-release-bundle-interface.md):校验 / 编译与发布之间用「版本包」目录交接,新增顶级目录 `bundle/`
+- [0005](0005-rest-batched-idempotent-publish.md):发布经 REST 分批写入,以幂等补齐加版本行状态支撑断点续跑

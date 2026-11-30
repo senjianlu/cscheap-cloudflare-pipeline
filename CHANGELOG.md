@@ -33,7 +33,24 @@
 - 模板:`blog.post` 的占位分享图、示例 `templates/site.json`。
 - CI 增加消费侧冒烟(在独立安装的项目里运行命令行)。文档新增 `docs/architecture/pipeline.md`。
 
+- 发布的命令行(`publish/`):
+  - `migrate --database`:把尚未应用的迁移应用到目标库,已应用的记在库内的 `pipeline_migrations` 表;
+  - `publish <版本包目录> --database --bucket [--no-activate]`:经 Cloudflare REST API 把版本包写入 D1 / R2,
+    核对后置为就绪并切换频道指针。写入是幂等补齐,中断后原样重跑即可继续;同一个版本包重复发布结果相同;
+  - `rollback --database --source --channel [--to]`:把指针指回上一个或指定的版本,只改指针。
+
+  账户标识与令牌只从环境变量 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN` 读取。项目决策 0005。
+- 可复用工作流 `.github/workflows/publish.yml`(`workflow_call`):校验 → 迁移 → 逐频道构建并发布;
+  输入 `pipeline-ref`、`channels`、`database`、`bucket`、`content-path`、`activate`,密钥两项。
+- 契约补充批量写入的语句(`batchInsertSql`、`batchRowValues`、`batchColumns`、`INSERT_RELEASE_SQL`、
+  `READ_RELEASE_SQL`、`COUNT_RELEASE_ROWS_SQL`)与迁移记录表名 `MIGRATIONS_TABLE`;表结构不变。
+- 远端检查脚本 `scripts/remote-check.sh`(对测试用的库与桶跑一遍真实的发布与回滚)。
+
 ### Changed
+
+- svg 检查里「指向外部的引用」只在它起作用的位置找:`href` 看标签属性,`url(…)` 看 `<style>` 块、`style` 属性与
+  表现属性的值;`<text>`、`<title>`、`<desc>` 等处的文字里出现同样的字样不再被拒。
+- 新增 `.prettierignore`,排除 `test/fixtures/`(内容样本不让格式化工具改写)。
 
 契约 v1 的接受范围有以下调整(尚无使用方接入、未打 tag,`CONTRACT_VERSION` 不变):
 
@@ -49,4 +66,4 @@
 - `urlPattern` 必须含 `{locale}`(此前只要求含 `{slug}` 或 `{id}`)。
 - 包的构建产物改为 `dist/contract/…` 加命令行 `dist/cli.js`;包根导出的内容不变。`engines.node` 改为 `>=22.18`。
 
-尚未实现:发布(写入 D1 / R2、切换指针)/ 回滚 / 清理、可复用工作流、从接口描述生成页面。首批使用方接入前不打 tag。
+尚未实现:清理旧版本、从接口描述生成页面。首批使用方接入前不打 tag。

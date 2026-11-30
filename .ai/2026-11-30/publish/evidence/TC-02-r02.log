@@ -1,0 +1,56 @@
+# rawf-evidence v1
+tc: TC-02
+label: r02
+cmd: pnpm exec vitest run test/migrate.test.ts --reporter=verbose
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 258232b4a36c09acc67be6ac264b09663b93681d dirty
+started: 2026-11-30T12:15:32+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+stdout | test/migrate.test.ts > migrate > 空库首次运行:应用全部迁移,建出契约的表与索引并记下文件名
+[场景] 空库首次 migrate | 命令: migrate --database test-database | 退出码: 0
+
+ ✓ test/migrate.test.ts > migrate > 空库首次运行:应用全部迁移,建出契约的表与索引并记下文件名 925ms
+stdout | test/migrate.test.ts > migrate > 再运行一次:不发任何写请求,退出 0
+[场景] 首次 migrate | 命令: migrate --database test-database | 退出码: 0
+
+stdout | test/migrate.test.ts > migrate > 再运行一次:不发任何写请求,退出 0
+[场景] 第二次 migrate | 命令: migrate --database test-database | 退出码: 0
+
+ ✓ test/migrate.test.ts > migrate > 再运行一次:不发任何写请求,退出 0 696ms
+stdout | test/migrate.test.ts > migrate > 会失败的迁移:不留下部分结构与记录,退出 1;之前的迁移保持已应用
+[场景] 含失败迁移的 migrate | 命令: migrate --database test-database | 退出码: 1 | 原因码: migration-failed
+
+stdout | test/migrate.test.ts > migrate > 会失败的迁移:不留下部分结构与记录,退出 1;之前的迁移保持已应用
+[场景] 含失败迁移的 migrate(重跑) | 命令: migrate --database test-database | 退出码: 1 | 原因码: migration-failed
+
+ ✓ test/migrate.test.ts > migrate > 会失败的迁移:不留下部分结构与记录,退出 1;之前的迁移保持已应用 899ms
+stdout | test/migrate.test.ts > migrate > 迁移已提交、响应丢失:先重查记录,不重复执行建表,退出 0
+[场景] migrate(迁移请求响应丢失) | 命令: migrate --database test-database | 退出码: 0
+
+ ✓ test/migrate.test.ts > migrate > 迁移已提交、响应丢失:先重查记录,不重复执行建表,退出 0 740ms
+stdout | test/migrate.test.ts > migrate > 迁移请求没有到达服务端(网络错误):查不到记录才重试,最终退出 0
+[场景] migrate(迁移请求网络错误) | 命令: migrate --database test-database | 退出码: 0
+
+ ✓ test/migrate.test.ts > migrate > 迁移请求没有到达服务端(网络错误):查不到记录才重试,最终退出 0 738ms
+stdout | test/migrate.test.ts > migrate > 迁移已提交、响应体中途断开:不重放迁移,先重查记录,退出 0
+[场景] migrate(迁移请求的响应体中断) | 命令: migrate --database test-database | 退出码: 0
+
+ ✓ test/migrate.test.ts > migrate > 迁移已提交、响应体中途断开:不重放迁移,先重查记录,退出 0 755ms
+stdout | test/migrate.test.ts > migrate > 缺 --database:退出 2
+[场景] migrate 缺 --database | 命令: migrate | 退出码: 2
+
+ ✓ test/migrate.test.ts > migrate > 缺 --database:退出 2 283ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:15:33
+   Duration  6.23s (tests 83%, import 14%, transform 3%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T12:15:40+09:00
+bytes: 2899
