@@ -1,0 +1,198 @@
+# rawf-evidence v1
+tc: TC-10
+label: 
+cmd: bash scripts/remote-check.sh
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 56c8585370e339ff33c3de6f216d28f9551cb475 dirty
+started: 2026-11-30T14:25:21+09:00
+--- output ---
+
+== 0. 构建样本版本包 A(含多段 slug 的 docs.page 与 api.operation 引用),与改过内容的 B(已用 2 秒) ==
+警告 content/events/spring-update/fr.mdx [frontmatter.sourceDigest] 译文已过期(sourceDigest 不等于主稿全文的摘要),该语言不发布
+校验通过:0 个错误,1 个警告
+警告 content/events/spring-update/fr.mdx [frontmatter.sourceDigest] 译文已过期(sourceDigest 不等于主稿全文的摘要),该语言不发布
+已构建版本 9f2a11c7fbe022ff24b89f4c3c40376d30253c6010d619bea2bda899a999c8a0(频道 production):7 个条目,8 个正文对象,8 个资源
+警告 content/blog/hello-world/fr.mdx [frontmatter.sourceDigest] 译文已过期(sourceDigest 不等于主稿全文的摘要),该语言不发布
+警告 content/events/spring-update/fr.mdx [frontmatter.sourceDigest] 译文已过期(sourceDigest 不等于主稿全文的摘要),该语言不发布
+已构建版本 f8e6fca649ca837ba8b76743157863773e7e6fbf4cc927cbf5e3b929d92eebfc(频道 production):7 个条目,7 个正文对象,8 个资源
+
+== 1. 清掉上一次运行可能留下的测试数据(已用 4 秒) ==
+已清理:2 个版本的行与指针;对桶里 18 个键发了删除请求
+
+== 2. migrate(运行两次:第二次不应用任何迁移)(已用 24 秒) ==
+[解析库名] 已找到同名的库,耗时 1106 ms
+[迁移] 新应用 0 个,已应用过 1 个
+[解析库名] 已找到同名的库,耗时 1090 ms
+[迁移] 新应用 0 个,已应用过 1 个
+ok   表 releases 存在
+ok   表 channel_pointers 存在
+ok   表 objects 存在
+ok   表 entries 存在
+ok   表 entry_locales 存在
+ok   表 entry_tags 存在
+ok   表 links 存在
+ok   表 redirects 存在
+ok   表 release_assets 存在
+ok   表 taxonomy_terms 存在
+ok   表 nav 存在
+ok   表 pipeline_migrations 存在
+ok   迁移记录含 0001_init.sql
+
+== 3. 发布 A(已用 31 秒) ==
+[解析库名] 已找到同名的库,耗时 1083 ms
+[核对版本包] 版本 9f2a11c7fbe022ff24b89f4c3c40376d30253c6010d619bea2bda899a999c8a0,来源 example,频道 production
+[读取现状] 指针不存在,版本行不存在,耗时 807 ms
+[资源] 共 8 个,上传 8 个,耗时 5745 ms
+[正文对象] 共 8 个,1 批,新写入 8 行,耗时 579 ms
+[版本行] 已创建,耗时 421 ms
+[表 entries] 共 7 行,1 批,新写入 7 行,耗时 420 ms
+[表 entry_locales] 共 9 行,1 批,新写入 9 行,耗时 423 ms
+[表 entry_tags] 共 4 行,1 批,新写入 4 行,耗时 436 ms
+[表 links] 共 19 行,1 批,新写入 19 行,耗时 456 ms
+[表 redirects] 共 2 行,1 批,新写入 2 行,耗时 401 ms
+[表 release_assets] 共 8 行,1 批,新写入 8 行,耗时 410 ms
+[表 taxonomy_terms] 共 5 行,1 批,新写入 5 行,耗时 426 ms
+[表 nav] 共 2 行,1 批,新写入 2 行,耗时 436 ms
+[清单] 已写入,耗时 2215 ms
+[资源已核对] 已置位,耗时 408 ms
+[就绪] 版本已就绪,耗时 812 ms
+[激活] 指针已指向本版本,耗时 818 ms
+发布完成:版本 9f2a11c7fbe022ff24b89f4c3c40376d30253c6010d619bea2bda899a999c8a0,耗时 16335 ms
+
+== 4. 按指针读回并比对(已用 48 秒) ==
+ok   指针指向预期的版本
+ok   previous_release 为空
+ok   指针指向该版本
+ok   版本行为 ready 且资源已核对
+ok   版本行的 expected 与清单一致
+ok   entries 行数 = 7
+ok   entry_locales 行数 = 9
+ok   entry_tags 行数 = 4
+ok   links 行数 = 19
+ok   redirects 行数 = 2
+ok   release_assets 行数 = 8
+ok   taxonomy_terms 行数 = 5
+ok   nav 行数 = 2
+ok   按指针读到该页
+ok   元数据与版本包一致
+ok   meta 与 data 与版本包一致
+ok   正文对象与版本包逐字节一致
+ok   资源在桶里,且与版本包逐字节一致
+ok   清单在桶里,且与 release.json 一致
+ok   指针指向该版本
+ok   按 (类型, 多段 slug) 读到该页,slug 与版本包一致
+ok   api.operation 的引用边(正文一条、信封一条)已写入
+ok   正文里 api.operation 的链接原样保留为 ref:,站内链接解析为站内路径
+
+== 5. 发布改过内容的 B(已用 62 秒) ==
+[解析库名] 已找到同名的库,耗时 1516 ms
+[核对版本包] 版本 f8e6fca649ca837ba8b76743157863773e7e6fbf4cc927cbf5e3b929d92eebfc,来源 example,频道 production
+[读取现状] 指针已存在,版本行不存在,耗时 817 ms
+[资源] 共 8 个,上传 0 个,耗时 2346 ms
+[正文对象] 共 7 个,1 批,新写入 2 行,耗时 579 ms
+[版本行] 已创建,耗时 405 ms
+[表 entries] 共 7 行,1 批,新写入 7 行,耗时 420 ms
+[表 entry_locales] 共 8 行,1 批,新写入 8 行,耗时 420 ms
+[表 entry_tags] 共 4 行,1 批,新写入 4 行,耗时 403 ms
+[表 links] 共 17 行,1 批,新写入 17 行,耗时 415 ms
+[表 redirects] 共 2 行,1 批,新写入 2 行,耗时 435 ms
+[表 release_assets] 共 8 行,1 批,新写入 8 行,耗时 404 ms
+[表 taxonomy_terms] 共 5 行,1 批,新写入 5 行,耗时 411 ms
+[表 nav] 共 2 行,1 批,新写入 2 行,耗时 407 ms
+[清单] 已写入,耗时 1848 ms
+[资源已核对] 已置位,耗时 408 ms
+[就绪] 版本已就绪,耗时 805 ms
+[激活] 指针已指向本版本,耗时 799 ms
+发布完成:版本 f8e6fca649ca837ba8b76743157863773e7e6fbf4cc927cbf5e3b929d92eebfc,耗时 12871 ms
+ok   指针指向预期的版本
+ok   previous_release 是预期的上一个版本
+ok   指针指向该版本
+ok   版本行为 ready 且资源已核对
+ok   版本行的 expected 与清单一致
+ok   entries 行数 = 7
+ok   entry_locales 行数 = 8
+ok   entry_tags 行数 = 4
+ok   links 行数 = 17
+ok   redirects 行数 = 2
+ok   release_assets 行数 = 8
+ok   taxonomy_terms 行数 = 5
+ok   nav 行数 = 2
+ok   按指针读到该页
+ok   元数据与版本包一致
+ok   meta 与 data 与版本包一致
+ok   正文对象与版本包逐字节一致
+ok   资源在桶里,且与版本包逐字节一致
+ok   清单在桶里,且与 release.json 一致
+ok   指针指向该版本
+ok   按 (类型, 多段 slug) 读到该页,slug 与版本包一致
+ok   api.operation 的引用边(正文一条、信封一条)已写入
+ok   正文里 api.operation 的链接原样保留为 ref:,站内链接解析为站内路径
+
+== 6. rollback(不带 --to):指针指回 A(已用 88 秒) ==
+[解析库名] 已找到同名的库,耗时 1540 ms
+[回滚] 指针已指向版本 9f2a11c7fbe022ff24b89f4c3c40376d30253c6010d619bea2bda899a999c8a0
+ok   指针指向预期的版本
+ok   previous_release 是预期的上一个版本
+ok   版本行为 ready
+
+== 7. 重复发布 B:指针再次指向 B,上一个版本是 A(已用 94 秒) ==
+[解析库名] 已找到同名的库,耗时 1130 ms
+[核对版本包] 版本 f8e6fca649ca837ba8b76743157863773e7e6fbf4cc927cbf5e3b929d92eebfc,来源 example,频道 production
+[读取现状] 指针已存在,版本行ready,耗时 821 ms
+[资源] 共 8 个,上传 0 个,耗时 2741 ms
+[正文对象] 共 7 个,1 批,新写入 0 行,耗时 564 ms
+[版本行] 已存在,耗时 407 ms
+[表 entries] 共 7 行,1 批,新写入 0 行,耗时 405 ms
+[表 entry_locales] 共 8 行,1 批,新写入 0 行,耗时 401 ms
+[表 entry_tags] 共 4 行,1 批,新写入 0 行,耗时 417 ms
+[表 links] 共 17 行,1 批,新写入 0 行,耗时 401 ms
+[表 redirects] 共 2 行,1 批,新写入 0 行,耗时 399 ms
+[表 release_assets] 共 8 行,1 批,新写入 0 行,耗时 412 ms
+[表 taxonomy_terms] 共 5 行,1 批,新写入 0 行,耗时 396 ms
+[表 nav] 共 2 行,1 批,新写入 0 行,耗时 404 ms
+[清单] 已存在,耗时 478 ms
+[资源已核对] 无需改动,耗时 406 ms
+[就绪] 版本已就绪,耗时 798 ms
+[激活] 指针已指向本版本,耗时 814 ms
+发布完成:版本 f8e6fca649ca837ba8b76743157863773e7e6fbf4cc927cbf5e3b929d92eebfc,耗时 11428 ms
+ok   指针指向预期的版本
+ok   previous_release 是预期的上一个版本
+
+== 8. 再发布一次 B:幂等,指针不变(已用 109 秒) ==
+[解析库名] 已找到同名的库,耗时 1095 ms
+[核对版本包] 版本 f8e6fca649ca837ba8b76743157863773e7e6fbf4cc927cbf5e3b929d92eebfc,来源 example,频道 production
+[读取现状] 指针已存在,版本行ready,耗时 840 ms
+[资源] 共 8 个,上传 0 个,耗时 2215 ms
+[正文对象] 共 7 个,1 批,新写入 0 行,耗时 587 ms
+[版本行] 已存在,耗时 403 ms
+[表 entries] 共 7 行,1 批,新写入 0 行,耗时 431 ms
+[表 entry_locales] 共 8 行,1 批,新写入 0 行,耗时 425 ms
+[表 entry_tags] 共 4 行,1 批,新写入 0 行,耗时 400 ms
+[表 links] 共 17 行,1 批,新写入 0 行,耗时 391 ms
+[表 redirects] 共 2 行,1 批,新写入 0 行,耗时 393 ms
+[表 release_assets] 共 8 行,1 批,新写入 0 行,耗时 396 ms
+[表 taxonomy_terms] 共 5 行,1 批,新写入 0 行,耗时 404 ms
+[表 nav] 共 2 行,1 批,新写入 0 行,耗时 403 ms
+[清单] 已存在,耗时 650 ms
+[资源已核对] 无需改动,耗时 404 ms
+[就绪] 版本已就绪,耗时 814 ms
+[激活] 已是当前版本,指针未改动,耗时 931 ms
+发布完成:版本 f8e6fca649ca837ba8b76743157863773e7e6fbf4cc927cbf5e3b929d92eebfc,耗时 11236 ms
+ok   指针指向预期的版本
+ok   previous_release 是预期的上一个版本
+
+== 9. 清掉测试数据(已用 122 秒) ==
+已清理:2 个版本的行与指针;对桶里 18 个键发了删除请求
+ok   版本行与条目已删除
+ok   指针已删除
+ok   清单已从桶里删除
+ok   版本行与条目已删除
+ok   指针已删除
+ok   清单已从桶里删除
+
+通过:全部断言成立(共 147 秒)
+
+--- end ---
+exit: 0
+finished: 2026-11-30T14:27:48+09:00
+bytes: 9306

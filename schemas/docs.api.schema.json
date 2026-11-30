@@ -170,7 +170,7 @@
           "target": {
             "type": "string",
             "maxLength": 400,
-            "pattern": "^(?:blog\\.post:[a-z0-9]+(?:[._-][a-z0-9]+)*|wiki\\.site:[a-z0-9]+(?:[._-][a-z0-9]+)*|wiki\\.event:[a-z0-9]+(?:[._-][a-z0-9]+)*|wiki\\.guide:[a-z0-9]+(?:[._-][a-z0-9]+)*|docs\\.page:[a-z0-9]+(?:[._-][a-z0-9]+)*|docs\\.api:[a-z0-9]+(?:[._-][a-z0-9]+)*|item:[a-z0-9]+(?:-[a-z0-9]+)*\\/(?:[A-Za-z0-9._~-]|%[0-9A-F]{2}){1,256})$"
+            "pattern": "^(?:blog\\.post:[a-z0-9]+(?:[._-][a-z0-9]+)*|wiki\\.site:[a-z0-9]+(?:[._-][a-z0-9]+)*|wiki\\.event:[a-z0-9]+(?:[._-][a-z0-9]+)*|wiki\\.guide:[a-z0-9]+(?:[._-][a-z0-9]+)*|docs\\.page:[a-z0-9]+(?:[._-][a-z0-9]+)*|docs\\.api:[a-z0-9]+(?:[._-][a-z0-9]+)*|item:[a-z0-9]+(?:-[a-z0-9]+)*\\/(?:[A-Za-z0-9._~-]|%[0-9A-F]{2}){1,256}|api\\.operation:[A-Za-z0-9_.-]{1,128})$"
           }
         },
         "required": [

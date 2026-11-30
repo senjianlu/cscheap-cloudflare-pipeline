@@ -1,6 +1,7 @@
 // 发布测试的替身:实现 D1 查询接口与 R2 对象接口的请求 / 响应形状,背后是本地 D1(miniflare)与内存里的对象表。
 // 行为以可行性实测为准:一个请求一个事务、失败整体不生效;一条语句超过 100 个绑定参数被拒;返回 meta.changes;
-// R2 的 GET 不存在返回 404、HEAD 返回 405。可按请求注入故障。不访问任何远端资源。
+// R2 的 GET 不存在返回 404、HEAD 返回 405;D1 的列库接口按名字过滤(子串匹配,调用方须再按名字精确比较)。
+// 可按请求注入故障。不访问任何远端资源。
 import type { CliIo, CliRuntime } from '../cli.ts';
 import { main } from '../cli.ts';
 import { RELEASE_SCOPED_TABLES } from '../contract/index.ts';
@@ -9,7 +10,9 @@ import { type TestDb, openTestDb } from './d1.ts';
 
 export const ACCOUNT = 'test-account';
 export const TOKEN = 'test-token-0123456789';
-export const DATABASE = 'test-database';
+/** 测试库的标识(UUID 形状,命令行据此不做库名解析)与库名。 */
+export const DATABASE = '0a0a0a0a-0000-4000-8000-00000000000d';
+export const DATABASE_NAME = 'test-database';
 export const BUCKET = 'test-bucket';
 export const FIXED_NOW = '2026-03-01T00:00:00.000Z';
 
@@ -20,6 +23,10 @@ export interface FakeRequest {
   readonly index: number;
   readonly service: 'd1' | 'r2';
   readonly method: string;
+  /** D1 查询:请求路径里的库标识。 */
+  readonly database?: string;
+  /** D1 列库:查询参数里的库名。 */
+  readonly listName?: string;
   /** R2:桶名与对象键。 */
   readonly bucket?: string;
   readonly key?: string;
@@ -42,8 +49,15 @@ export interface StoredObject {
   readonly contentType: string;
 }
 
+export interface FakeDatabase {
+  readonly uuid: string;
+  readonly name: string;
+}
+
 export interface FakeCloudflare {
   readonly db: TestDb;
+  /** 列库接口返回的库(只有 DATABASE 背后有真实的表;别的标识的查询返回 404)。 */
+  databases: FakeDatabase[];
   readonly buckets: Map<string, Map<string, StoredObject>>;
   /** 到达替身的全部请求(含被注入故障的)。 */
   readonly requests: FakeRequest[];
@@ -126,8 +140,11 @@ export async function openFake(options: { migrate?: boolean } = {}): Promise<Fak
     return apiError(405, 'Method not allowed');
   }
 
+  const defaultDatabases = (): FakeDatabase[] => [{ uuid: DATABASE, name: DATABASE_NAME }];
+
   const fake: FakeCloudflare = {
     db,
+    databases: defaultDatabases(),
     buckets,
     requests,
     sleeps,
@@ -146,9 +163,18 @@ export async function openFake(options: { migrate?: boolean } = {}): Promise<Fak
       else if (init?.body instanceof Uint8Array) body = init.body;
 
       let request: FakeRequest;
-      if (rest[0] === 'd1' && rest[1] === 'database' && rest[2] === DATABASE && rest[3] === 'query') {
+      if (rest[0] === 'd1' && rest[1] === 'database' && rest.length === 2 && method === 'GET') {
+        request = { index: requests.length, service: 'd1', method, listName: url.searchParams.get('name') ?? '' };
+      } else if (rest[0] === 'd1' && rest[1] === 'database' && rest[3] === 'query' && rest.length === 4) {
         const parsed = JSON.parse(new TextDecoder().decode(body)) as { sql: string; params?: Param[] };
-        request = { index: requests.length, service: 'd1', method, sql: parsed.sql, params: parsed.params ?? [] };
+        request = {
+          index: requests.length,
+          service: 'd1',
+          method,
+          database: rest[2] ?? '',
+          sql: parsed.sql,
+          params: parsed.params ?? [],
+        };
       } else if (rest[0] === 'r2' && rest[1] === 'buckets' && rest[3] === 'objects' && rest.length > 4) {
         request = {
           index: requests.length,
@@ -167,6 +193,20 @@ export async function openFake(options: { migrate?: boolean } = {}): Promise<Fak
       const fault = fake.fault?.(request);
       if (fault?.kind === 'status') return apiError(fault.status, `injected ${fault.status}`);
       if (fault?.kind === 'network') throw new TypeError('fetch failed');
+      if (request.listName !== undefined) {
+        const listName = request.listName;
+        const found = fake.databases.filter((entry) => entry.name.includes(listName));
+        return json(200, {
+          success: true,
+          errors: [],
+          messages: [],
+          result: found.map((entry) => ({ uuid: entry.uuid, name: entry.name, version: 'production' })),
+          result_info: { page: 1, per_page: 1000, count: found.length, total_count: found.length },
+        });
+      }
+      if (request.service === 'd1' && request.database !== DATABASE) {
+        return apiError(404, 'The database could not be found.');
+      }
       const response = await execute(request, body, headers.get('Content-Type') ?? '');
       if (fault?.kind === 'lost') throw new TypeError('fetch failed');
       if (fault?.kind === 'cut') {
@@ -206,6 +246,7 @@ export async function openFake(options: { migrate?: boolean } = {}): Promise<Fak
       buckets.clear();
       requests.length = 0;
       sleeps.length = 0;
+      fake.databases = defaultDatabases();
       fake.fault = undefined;
       fake.before = undefined;
     },
@@ -233,7 +274,9 @@ export async function run(
   let stderr = '';
   const io: CliIo = { stdout: (text) => void (stdout += text), stderr: (text) => void (stderr += text) };
   const code = await main(args, io, fake.runtime(overrides));
-  const shown = args.map((arg) => (arg.startsWith('/') ? '<目录>' : /^[0-9a-f]{64}$/.test(arg) ? '<releaseId>' : arg));
+  const shown = args.map((arg) =>
+    arg.startsWith('/') ? '<目录>' : /^[0-9a-f]{64}$/.test(arg) ? '<releaseId>' : arg === DATABASE ? '<库标识>' : arg,
+  );
   const reason = /原因码 ([a-z-]+)/.exec(stderr)?.[1];
   console.log(
     `[场景] ${scenario} | 命令: ${shown.join(' ')} | 退出码: ${code}${reason === undefined ? '' : ` | 原因码: ${reason}`}`,
@@ -306,10 +349,12 @@ export async function releaseStatus(fake: FakeCloudflare, releaseId: string): Pr
 
 // ---- 两个进程按请求交错 ----
 
-/** 把一个进程的出站请求变成「放行一个、走一个」。 */
+/**
+ * 把一个进程的出站请求变成「放行一个、走一个」。进程可能同时发出多个请求(资源步骤有限并发),
+ * 它们排队等待,每次只放行最早的一个。
+ */
 export class Paced {
-  private waiting: (() => void) | undefined;
-  private completed: (() => void) | undefined;
+  private readonly waiting: { go: () => void; completed: Promise<void> }[] = [];
   finished = false;
   /** 已放行的请求数。 */
   released = 0;
@@ -317,29 +362,29 @@ export class Paced {
 
   constructor(inner: typeof fetch) {
     this.fetch = async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      let complete: () => void = () => undefined;
+      const completed = new Promise<void>((resolve) => {
+        complete = resolve;
+      });
       await new Promise<void>((go) => {
-        this.waiting = go;
+        this.waiting.push({ go, completed });
       });
       try {
         return await inner(input, init);
       } finally {
-        this.completed?.();
+        complete();
       }
     };
   }
 
   /** 放行下一个请求并等它完成;进程已结束时返回 false。 */
   async step(): Promise<boolean> {
-    while (this.waiting === undefined && !this.finished) await new Promise((tick) => setImmediate(tick));
-    if (this.waiting === undefined) return false;
-    const go = this.waiting;
-    this.waiting = undefined;
-    const done = new Promise<void>((resolve) => {
-      this.completed = resolve;
-    });
+    while (this.waiting.length === 0 && !this.finished) await new Promise((tick) => setImmediate(tick));
+    const next = this.waiting.shift();
+    if (next === undefined) return false;
     this.released += 1;
-    go();
-    await done;
+    next.go();
+    await next.completed;
     return true;
   }
 

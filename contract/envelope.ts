@@ -27,6 +27,7 @@ import {
   TYPE_REGISTRY,
   assetSource,
   isAbsoluteAssetSource,
+  slugSchemaOf,
   uniqueTermKeys,
 } from './types.ts';
 
@@ -140,7 +141,7 @@ function seoSchema(ctx: ContractContext | undefined, required: ReadonlySet<SeoKe
 
 export const MAX_WORKFLOW_ENTRIES = 500;
 
-/** 信封里与类型无关的字段;此处全部按「未提升」的可选性给出。 */
+/** 信封里与类型无关的字段;此处全部按「未提升」的可选性给出。`slug` 的段数由类型决定(见 envelopeShape)。 */
 function commonShape(ctx: ContractContext | undefined) {
   return {
     schemaVersion: SchemaVersion,
@@ -175,6 +176,7 @@ function envelopeShape(type: GitTypeKey, ctx: ContractContext | undefined): Reco
   return {
     ...common,
     type: z.literal(type),
+    slug: slugSchemaOf(type),
     authors: promoted.has('authors') ? common.authors.unwrap() : common.authors,
     category: promoted.has('category') ? common.category.unwrap() : common.category,
     tags: promoted.has('tags') ? common.tags.unwrap() : common.tags,

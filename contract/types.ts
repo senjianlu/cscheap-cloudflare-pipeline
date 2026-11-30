@@ -7,6 +7,7 @@ import {
   ID_BODY,
   Id,
   MAX_URL_LENGTH,
+  MultiSlug,
   RELATIVE_PATH_PATTERN,
   Slug,
   TermKey,
@@ -191,9 +192,15 @@ export const WikiSiteL10n = z.strictObject({ tagline: z.string().min(1).max(500)
 /** 可被类型提升为必填的信封字段。`seo.<键>` 表示 seo 必填且其中该键必填。 */
 export type PromotableField = 'authors' | 'category' | 'tags' | 'seo.ogImage' | 'seo.canonical';
 
+/** 信封 `slug` 的段数:`single` = 单段(缺省);`multi` = 可用 `/` 分成多段,每段同单段的格式。 */
+export const SLUG_SEGMENTS = ['single', 'multi'] as const;
+export type SlugSegments = (typeof SLUG_SEGMENTS)[number];
+
 interface GitTypeDef {
   readonly source: 'git';
   readonly body: Exclude<BodyMode, 'none'>;
+  /** 缺省为 `single`。 */
+  readonly slugSegments?: SlugSegments;
   readonly promote: readonly PromotableField[];
   readonly defaultIcon: string;
   readonly data: (ctx?: ContractContext) => z.ZodType;
@@ -250,6 +257,8 @@ export const TYPE_REGISTRY = {
   'docs.page': {
     source: 'git',
     body: 'required',
+    // 文档站的现有网址是多段的(如 `api/authentication`)。
+    slugSegments: 'multi',
     promote: [],
     defaultIcon: 'file-text',
     data: docsPageData,
@@ -271,6 +280,14 @@ export const TYPE_REGISTRY = {
     defaultIcon: 'package',
     // <命名空间>/<名称>:名称只含 URL 非保留字符,其余字符须百分号编码(大写十六进制)。
     refKey: '[a-z0-9]+(?:-[a-z0-9]+)*\\/(?:[A-Za-z0-9._~-]|%[0-9A-F]{2}){1,256}',
+  },
+  // 不经管线发布的接口参考页(由读取端按接口描述渲染)。键是接口描述里的操作标识,格式同 OperationId;
+  // 地址归读取端,目标是否存在不由管线判断。
+  'api.operation': {
+    source: 'sync',
+    body: 'none',
+    defaultIcon: 'braces',
+    refKey: '[A-Za-z0-9_.-]{1,128}',
   },
 } as const satisfies Record<string, GitTypeDef | SyncTypeDef>;
 
@@ -304,6 +321,17 @@ export function assetFieldsOf(key: GitTypeKey): readonly string[] {
 /** 取类型的正文模式。 */
 export function bodyModeOf(key: TypeKey): BodyMode {
   return TYPE_REGISTRY[key].body;
+}
+
+/** 某个 Git 类型的 slug 段数。 */
+export function slugSegmentsOf(key: GitTypeKey): SlugSegments {
+  const def: GitTypeDef = TYPE_REGISTRY[key];
+  return def.slugSegments ?? 'single';
+}
+
+/** 某个 Git 类型的信封 `slug` 的 schema。 */
+export function slugSchemaOf(key: GitTypeKey): typeof Slug {
+  return slugSegmentsOf(key) === 'multi' ? MultiSlug : Slug;
 }
 
 // ---- 全局引用 `<类型>:<键>` ----

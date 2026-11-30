@@ -14,7 +14,7 @@ on:
         required: true
         type: string
       database:
-        description: 目标 D1 库的标识
+        description: 目标 D1 库的标识或库名;形如 UUID 的值按标识使用,否则按库名查出唯一的同名库(找不到或重名时失败)
         required: true
         type: string
       bucket:
@@ -28,6 +28,11 @@ on:
         default: .
       activate:
         description: 发布后是否切换频道指针;false 只写到就绪
+        required: false
+        type: boolean
+        default: true
+      strict:
+        description: 校验时有过期译文(改了主稿而没改译文)即失败;false 时过期译文只作警告、该语言不发布
         required: false
         type: boolean
         default: true
@@ -85,7 +90,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: 校验内容
-        run: node "$PIPELINE_DIR/dist/cli.js" validate "$CONTENT_DIR"
+        env:
+          STRICT: ${{ inputs.strict }}
+        run: |
+          flags=()
+          if [ "$STRICT" = "true" ]; then flags+=(--strict); fi
+          node "$PIPELINE_DIR/dist/cli.js" validate "$CONTENT_DIR" "${flags[@]}"
 
       - name: 应用数据库迁移
         env:

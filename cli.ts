@@ -6,19 +6,19 @@
 import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { buildBundle } from './bundle/build.ts';
+import { buildBundle, checkBuild } from './bundle/build.ts';
 import { projectChannel } from './bundle/project.ts';
 import { writeBundle } from './bundle/write.ts';
 import { loadCredentials } from './config.ts';
-import type { Credentials, Runtime } from './publish/client.ts';
-import { PublishFailure } from './publish/failure.ts';
+import { type Credentials, type Runtime, resolveDatabase } from './publish/client.ts';
+import { PublishFailure, inStep } from './publish/failure.ts';
 import { migrate } from './publish/migrate.ts';
 import { publishBundle } from './publish/publish.ts';
 import { rollback } from './publish/rollback.ts';
 import { checkChannel } from './validate/channel.ts';
 import { checkRepo } from './validate/cross.ts';
 import { type Issue, countIssues, formatIssue, sortIssues } from './validate/issues.ts';
-import { loadRepo } from './validate/repo.ts';
+import { STALE_TRANSLATION_MESSAGE, loadRepo } from './validate/repo.ts';
 
 export interface CliIo {
   stdout(text: string): void;
@@ -33,19 +33,21 @@ export interface CliRuntime extends Runtime {
 }
 
 const USAGE = `用法:
-  validate <仓目录> [--json]
-      按契约校验内容仓,并对 site.json 配置的每个频道做检查。
+  validate <仓目录> [--json] [--strict]
+      按契约校验内容仓,并对 site.json 配置的每个频道做检查(含在内存里完整构建一次才能发现的问题,不写盘)。
+      --strict:有过期译文时也以 1 退出(该条仍标为警告)。
   build <仓目录> --channel <频道> --commit <提交号> --out <目录>
       校验通过后按指定频道编译,把版本包写到 <目录>(必须不存在或为空)。
-  migrate --database <D1 库标识>
+  migrate --database <D1 库标识或库名>
       把尚未应用的迁移按文件名顺序应用到目标库;重复运行无副作用。
-  publish <版本包目录> --database <D1 库标识> --bucket <R2 桶名> [--no-activate]
+  publish <版本包目录> --database <D1 库标识或库名> --bucket <R2 桶名> [--no-activate]
       把版本包写入 D1 / R2,核对后置为就绪并切换频道指针;--no-activate 只写到就绪。
       中断或失败后原样重跑同一条命令即可继续。
-  rollback --database <D1 库标识> --source <来源> --channel <频道> [--to <releaseId>]
+  rollback --database <D1 库标识或库名> --source <来源> --channel <频道> [--to <releaseId>]
       把指针指向目标版本;不给 --to 时取指针的上一个版本。只改指针,不删数据。
 
 migrate、publish、rollback 从环境变量 CLOUDFLARE_ACCOUNT_ID 与 CLOUDFLARE_API_TOKEN 读取账户标识与令牌。
+--database 的值形如 UUID 时按库标识使用;否则按库名经接口查出唯一的同名库,找不到或有重名时以 2 退出。
 
 退出码:0 = 成功;1 = 有校验或编译错误,或发布被拒、失败(含冲突);2 = 用法或环境错误。`;
 
@@ -83,24 +85,44 @@ function summary(issues: readonly Issue[]): string {
   return `${errors} 个错误,${warnings} 个警告`;
 }
 
-function validate(repoDir: string, json: boolean, io: CliIo): number {
+function isStaleTranslation(issue: Issue): boolean {
+  return issue.severity === 'warning' && issue.message === STALE_TRANSLATION_MESSAGE;
+}
+
+async function validate(repoDir: string, options: { json: boolean; strict: boolean }, io: CliIo): Promise<number> {
   const loaded = loadRepo(repoDir);
   const collected = [...loaded.issues];
   if (loaded.ok) {
-    collected.push(...checkRepo(loaded.repo));
-    for (const channel of Object.keys(loaded.repo.contract.site.channels).sort()) {
-      collected.push(...checkChannel(loaded.repo, projectChannel(loaded.repo, channel)));
+    const { repo } = loaded;
+    const common = [...loaded.issues, ...checkRepo(repo)];
+    collected.push(...common.slice(loaded.issues.length));
+    // 构建期才能发现的问题:与 build 的门槛相同,公共检查与该频道的检查都没有错误时才在内存里构建一次。
+    // 各频道构建出的同一条问题只报一次。
+    const built = new Map<string, Issue>();
+    for (const channel of Object.keys(repo.contract.site.channels).sort()) {
+      const projection = projectChannel(repo, channel);
+      const checked = checkChannel(repo, projection);
+      collected.push(...checked);
+      if (countIssues([...common, ...checked]).errors > 0) continue;
+      for (const issue of await checkBuild(repo, projection)) {
+        built.set(JSON.stringify([issue.severity, issue.file, issue.at, issue.message]), issue);
+      }
     }
+    collected.push(...built.values());
   }
   const issues = sortIssues(collected);
   const { errors, warnings } = countIssues(issues);
-  if (json) {
-    io.stdout(`${JSON.stringify({ ok: errors === 0, errors, warnings, issues }, null, 2)}\n`);
+  // --strict 只把过期译文这一种警告当作失败;其余警告(如导航条目因目标不在该频道而被滤除)仍只是警告。
+  const stale = options.strict ? issues.filter(isStaleTranslation).length : 0;
+  const ok = errors === 0 && stale === 0;
+  if (options.json) {
+    io.stdout(`${JSON.stringify({ ok, errors, warnings, issues }, null, 2)}\n`);
   } else {
     report(issues, io);
-    io.stdout(`${errors === 0 ? '校验通过' : '校验未通过'}:${summary(issues)}\n`);
+    const strictNote = stale > 0 ? `(--strict:${stale} 个过期译文视为失败)` : '';
+    io.stdout(`${ok ? '校验通过' : '校验未通过'}:${summary(issues)}${strictNote}\n`);
   }
-  return errors === 0 ? EXIT_OK : EXIT_INVALID;
+  return ok ? EXIT_OK : EXIT_INVALID;
 }
 
 async function build(
@@ -209,17 +231,35 @@ async function runPublishCommand(
     const value = values[name];
     return typeof value === 'string' ? value : undefined;
   };
-  rejectOptions(command, values, ['json', 'commit', 'out']);
+  rejectOptions(command, values, ['json', 'strict', 'commit', 'out']);
   const log = (line: string): void => io.stdout(`${line}\n`);
   const started = runtime.now().getTime();
+  // --database 可以是库标识或库名;库名经接口解析,解析出的标识不进日志。
+  const database = async (credentials: Credentials): Promise<string> => {
+    const given = requireOption(text('database'), 'database');
+    const step = '解析库名';
+    const begun = runtime.now().getTime();
+    const resolved = await inStep(step, () => resolveDatabase(runtime, credentials, given));
+    if (resolved.kind === 'not-found') {
+      throw new UsageError('按库名找不到 D1 库:--database 的值既不是库标识,也没有同名的库');
+    }
+    if (resolved.kind === 'ambiguous') {
+      throw new UsageError(`有 ${resolved.count} 个同名的 D1 库,请改用库标识`);
+    }
+    if (resolved.kind === 'name') log(`[${step}] 已找到同名的库,耗时 ${runtime.now().getTime() - begun} ms`);
+    return resolved.id;
+  };
   try {
     if (command === 'migrate') {
       rejectOptions(command, values, ['bucket', 'no-activate', 'source', 'channel', 'to']);
       if (positionals.length > 0) throw new UsageError(`多余的参数:${positionals.join(' ')}`);
-      const database = requireOption(text('database'), 'database');
+      requireOption(text('database'), 'database');
       const credentials = requireCredentials(runtime);
       await migrate(
-        { database, ...(runtime.migrationsDir === undefined ? {} : { migrationsDir: runtime.migrationsDir }) },
+        {
+          database: await database(credentials),
+          ...(runtime.migrationsDir === undefined ? {} : { migrationsDir: runtime.migrationsDir }),
+        },
         { runtime, credentials, log },
       );
     } else if (command === 'publish') {
@@ -229,11 +269,11 @@ async function runPublishCommand(
       if (extra.length > 0) throw new UsageError(`多余的参数:${extra.join(' ')}`);
       const bundleDir = resolve(bundleArg);
       if (!isDirectory(bundleDir)) throw new UsageError(`版本包目录不存在:${bundleArg}`);
-      const database = requireOption(text('database'), 'database');
+      requireOption(text('database'), 'database');
       const bucket = requireOption(text('bucket'), 'bucket');
       const credentials = requireCredentials(runtime);
       const result = await publishBundle(
-        { bundleDir, database, bucket, activate: values['no-activate'] !== true },
+        { bundleDir, database: await database(credentials), bucket, activate: values['no-activate'] !== true },
         { runtime, credentials, log },
       );
       io.stdout(
@@ -243,7 +283,7 @@ async function runPublishCommand(
     } else {
       rejectOptions(command, values, ['bucket', 'no-activate']);
       if (positionals.length > 0) throw new UsageError(`多余的参数:${positionals.join(' ')}`);
-      const database = requireOption(text('database'), 'database');
+      requireOption(text('database'), 'database');
       const source = requireOption(text('source'), 'source');
       const channel = requireOption(text('channel'), 'channel');
       const to = text('to');
@@ -251,7 +291,10 @@ async function runPublishCommand(
         throw new UsageError('--to 必须是 64 位小写十六进制的 releaseId');
       }
       const credentials = requireCredentials(runtime);
-      await rollback({ database, source, channel, ...(to === undefined ? {} : { to }) }, { runtime, credentials, log });
+      await rollback(
+        { database: await database(credentials), source, channel, ...(to === undefined ? {} : { to }) },
+        { runtime, credentials, log },
+      );
     }
     return EXIT_OK;
   } catch (error) {
@@ -276,6 +319,7 @@ export async function main(
         strict: true,
         options: {
           json: { type: 'boolean' },
+          strict: { type: 'boolean' },
           channel: { type: 'string' },
           commit: { type: 'string' },
           out: { type: 'string' },
@@ -294,7 +338,7 @@ export async function main(
       return await runPublishCommand(command as PublishCommand, rest, parsed.values, io, runtime);
     }
     const [repoArg, ...extra] = rest;
-    const { json, channel, commit, out } = parsed.values;
+    const { json, strict, channel, commit, out } = parsed.values;
     if (command !== 'validate' && command !== 'build') {
       throw new UsageError('缺少命令:validate、build、migrate、publish 或 rollback');
     }
@@ -308,9 +352,10 @@ export async function main(
       if (channel !== undefined || commit !== undefined || out !== undefined) {
         throw new UsageError('validate 不接受 --channel、--commit、--out');
       }
-      return validate(repoDir, json === true, io);
+      return await validate(repoDir, { json: json === true, strict: strict === true }, io);
     }
     if (json === true) throw new UsageError('build 不接受 --json');
+    if (strict === true) throw new UsageError('build 不接受 --strict');
     if (channel === undefined) throw new UsageError('缺少选项:--channel');
     if (commit === undefined) throw new UsageError('缺少选项:--commit');
     if (out === undefined) throw new UsageError('缺少选项:--out');

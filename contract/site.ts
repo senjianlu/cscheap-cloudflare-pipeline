@@ -99,7 +99,7 @@ export function toSiteSnapshot(site: SiteConfig): SiteSnapshot {
   };
 }
 
-/** 按 urlPattern 生成站内路径。 */
+/** 按 urlPattern 生成站内路径。占位符原样代入:多段 slug 里的 `/` 保留,算出的路径因此可能比模式多出几段。 */
 export function buildUrl(pattern: string, parts: { locale: string; slug: string; id: string }): string {
   return pattern.replace(/\{(locale|slug|id)\}/g, (_, key: 'locale' | 'slug' | 'id') => parts[key]);
 }

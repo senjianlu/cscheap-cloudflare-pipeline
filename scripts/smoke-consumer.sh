@@ -26,7 +26,7 @@ test -n "$tarball"
 echo "包:$(basename "$tarball")"
 echo "包内文件(不含测试与脚本):"
 tar -tzf "$tarball" | sort | sed 's/^/  /'
-if tar -tzf "$tarball" | grep -Eq '^package/(test|scripts|\.ai|node_modules|contract|validate|compile|bundle)/|^package/[^/]+\.ts$'; then
+if tar -tzf "$tarball" | grep -Eq '^package/(test|scripts|\.ai|node_modules|contract|validate|compile|bundle|publish)/|^package/[^/]+\.ts$'; then
   echo "包里混入了不该分发的目录"
   exit 1
 fi

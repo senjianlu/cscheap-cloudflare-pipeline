@@ -33,6 +33,9 @@ export const REDIRECTS_FILE = 'redirects.json';
 export const NAVIGATION_FILE = 'navigation.json';
 const BODY_EXTENSION = '.mdx';
 
+/** 过期译文的警告原因。`validate --strict` 只把这一种警告当作失败(按原因识别,问题清单的形状不变)。 */
+export const STALE_TRANSLATION_MESSAGE = '译文已过期(sourceDigest 不等于主稿全文的摘要),该语言不发布';
+
 export interface LocaleFile {
   readonly locale: string;
   /** 相对仓根的路径。 */
@@ -219,11 +222,7 @@ function loadUnit(root: string, dir: string, contract: Contract, issues: Issues)
     if (locale !== defaultLocale) {
       if (main === undefined) continue;
       if (frontmatter.sourceDigest !== main.digest) {
-        issues.warning(
-          loaded.file,
-          'frontmatter.sourceDigest',
-          '译文已过期(sourceDigest 不等于主稿全文的摘要),该语言不发布',
-        );
+        issues.warning(loaded.file, 'frontmatter.sourceDigest', STALE_TRANSLATION_MESSAGE);
         continue;
       }
     }

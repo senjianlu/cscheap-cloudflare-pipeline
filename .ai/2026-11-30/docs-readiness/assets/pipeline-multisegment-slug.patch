@@ -1,0 +1,50 @@
+--- a/contract/primitives.ts
++++ b/contract/primitives.ts
+@@ -84,6 +84,9 @@
+ /** URL 段:小写字母、数字,以单个短横线分隔。 */
+ export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+ export const Slug = z.string().max(96).regex(SLUG_PATTERN, 'slug 只允许小写字母、数字与短横线');
++/** 试验补丁:信封 slug 允许以 / 分隔的多段(每段同 slug)。 */
++export const PATH_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/;
++export const PathSlug = z.string().max(200).regex(PATH_SLUG_PATTERN, 'slug 只允许以 / 分隔的段,每段为小写字母、数字与短横线');
+ 
+ /** 类型内唯一标识:小写字母、数字,以单个点、下划线或短横线分隔。 */
+ export const ID_BODY = '[a-z0-9]+(?:[._-][a-z0-9]+)*';
+--- a/contract/envelope.ts
++++ b/contract/envelope.ts
+@@ -10,6 +10,7 @@
+   Sha256,
+   ShortName,
+   Slug,
++  PathSlug,
+   TermKey,
+   UtcDateTime,
+   WebUrl,
+@@ -145,7 +146,7 @@
+   return {
+     schemaVersion: SchemaVersion,
+     id: Id,
+-    slug: Slug,
++    slug: PathSlug,
+     stage: Stage,
+     workflow: z.array(workflowEntry(ctx)).min(1).max(MAX_WORKFLOW_ENTRIES),
+     publishedAt: UtcDateTime.optional(),
+--- a/contract/release.ts
++++ b/contract/release.ts
+@@ -16,6 +16,7 @@
+   ShortName,
+   SitePath,
+   Slug,
++  PathSlug,
+   TermKey,
+   UtcDateTime,
+   normalizeUtc,
+@@ -258,7 +259,7 @@
+   release_id: ReleaseId,
+   type: GitTypeKeySchema,
+   id: Id,
+-  slug: Slug,
++  slug: PathSlug,
+   category: TermKey.nullable(),
+   /** 规范化后的 UTC 时间(小数固定九位),保证按文本排序即按时间排序。 */
+   published_at: NormalizedUtcDateTime.nullable(),

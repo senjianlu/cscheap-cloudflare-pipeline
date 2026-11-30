@@ -102,8 +102,11 @@ describe('编译后页对象的体积边界(原始正文未超限)', () => {
 
     const over = variant((edit) => write(edit, paragraph, code + 1));
     expect(Buffer.byteLength(over.read(FILE))).toBe(rawSize + 1);
-    // 原始正文未超限:校验通过,拒绝发生在编译之后。
-    expect((await validate('页对象超出上限 1 字节 → validate', over.dir)).code).toBe(0);
+    // 原始正文未超限,拒绝发生在编译之后;validate 在内存里构建一次,同样能发现(0.2.0 起)。
+    const checked = await validate('页对象超出上限 1 字节 → validate', over.dir);
+    expect(checked.code).toBe(1);
+    expect(checked.errors.map((issue) => issue.file)).toEqual([FILE]);
+    expect(checked.errors[0]?.message).toContain(`${limit + 1} > ${limit}`);
     const rejected = await build('页对象超出上限 1 字节 → build', over.dir);
     expect(rejected.code).toBe(1);
     expect(rejected.errors).toHaveLength(1);

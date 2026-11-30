@@ -59,12 +59,34 @@ function forBundle<Row extends { release_id: string }>(row: Row): Omit<Row, 'rel
 
 const NO_RELEASE = '';
 
-export async function buildBundle(repo: Repo, projection: Projection, params: BuildParams): Promise<BuildResult> {
+/** 只做检查时代入的提交号:版本包不写盘,releaseId 不被使用。 */
+const CHECK_COMMIT = '0'.repeat(40);
+
+export function buildBundle(repo: Repo, projection: Projection, params: BuildParams): Promise<BuildResult> {
+  return assemble(repo, projection, params, { rejectGenerated: true });
+}
+
+/**
+ * `validate` 用:对一个频道在内存里完整执行一次编译与打包(不写盘),返回只有构建时才能发现的问题——
+ * svg 的禁用内容、位图读不出宽高、编译后页对象超过体积上限等。没有问题时返回空数组。
+ * 进入频道的 `generated` 类型在这里不报「尚不支持」:validate 对这类单元的行为保持现状,拒绝仍由 build 给出。
+ */
+export async function checkBuild(repo: Repo, projection: Projection): Promise<Issue[]> {
+  const built = await assemble(repo, projection, { commit: CHECK_COMMIT }, { rejectGenerated: false });
+  return built.ok ? [] : built.issues;
+}
+
+async function assemble(
+  repo: Repo,
+  projection: Projection,
+  params: BuildParams,
+  mode: { readonly rejectGenerated: boolean },
+): Promise<BuildResult> {
   const issues = new Issues();
   const { contract, root } = repo;
   const { site } = contract;
 
-  for (const unit of projection.units) {
+  for (const unit of mode.rejectGenerated ? projection.units : []) {
     if (bodyModeOf(unit.item.type) === 'generated') {
       issues.error(
         unit.file,

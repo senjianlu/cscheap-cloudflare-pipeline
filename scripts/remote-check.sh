@@ -5,9 +5,10 @@
 # 所需环境变量(都只从环境读取,不接受参数,不打印):
 #   CLOUDFLARE_ACCOUNT_ID   账户标识
 #   CLOUDFLARE_API_TOKEN    令牌(需要该库的编辑权限与该桶的读写权限)
-#   REMOTE_CHECK_DATABASE   测试库的名字或标识(名字会经接口解析成标识)
+#   REMOTE_CHECK_DATABASE   测试库的名字或标识;原样传给命令行的 --database(库名由命令行自己解析)
 #   REMOTE_CHECK_BUCKET     测试桶的名字
 #
+# 样本 = 合法样本仓 + 两个 slug 为两段式的 docs.page(正文与信封里引用 api.operation)。
 # 输出里不出现令牌、账户或库的标识、库名与桶名:全部输出经过一道替换。
 set -euo pipefail
 
@@ -96,7 +97,8 @@ async function pointer(source, channel) {
 }
 
 const commands = {
-  // 把库名解析成库标识(已是标识则原样返回)。只把标识写到标准输出,由调用方接住,不进日志。
+  // 辅助程序自己的查询要用库标识:把库名解析成库标识(已是标识则原样返回)。命令行不用它——命令行收到的是
+  // REMOTE_CHECK_DATABASE 的原值,自己解析库名。只把标识写到标准输出,由调用方接住,不进日志。
   async 'resolve-database'(nameOrId) {
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(nameOrId)) {
       process.stdout.write(nameOrId);
@@ -171,6 +173,33 @@ const commands = {
     check('资源在桶里,且与版本包逐字节一致', stored !== undefined && stored.equals(readFileSync(join(dir, ...key.split('/')))));
     const storedManifest = await getObject(manifestKey(manifest));
     check('清单在桶里,且与 release.json 一致', storedManifest !== undefined && storedManifest.equals(readFileSync(join(dir, 'release.json'))));
+  },
+
+  // 多段 slug 的 docs.page:按 (类型, slug) 读回;api.operation 的引用边与正文里原样保留的 ref: 链接。
+  async 'check-docs'(dir) {
+    const manifest = manifestOf(dir);
+    const releaseId = (await pointer(manifest.source, manifest.channel))?.current_release;
+    check('指针指向该版本', releaseId === manifest.releaseId);
+    const entry = rowsOf(dir, 'entries').find((item) => item.type === 'docs.page' && item.id === 'api-authentication');
+    const row = (
+      await query('SELECT id, slug FROM entries WHERE release_id = ?1 AND type = ?2 AND slug = ?3', [releaseId, 'docs.page', 'api/authentication'])
+    ).results[0];
+    check('按 (类型, 多段 slug) 读到该页,slug 与版本包一致', row?.id === 'api-authentication' && row.slug === entry?.slug && entry?.slug === 'api/authentication');
+    const links = (
+      await query("SELECT source_locale, rel, target_key FROM links WHERE release_id = ?1 AND target_type = 'api.operation' ORDER BY rel", [releaseId])
+    ).results;
+    check('api.operation 的引用边(正文一条、信封一条)已写入', links.length === 2 && links.every((link) => link.target_key === 'listMarkets'));
+    const page = (
+      await query(
+        `SELECT o.body FROM entry_locales AS l JOIN objects AS o ON o.sha256 = l.object_sha256
+         WHERE l.release_id = ?1 AND l.type = ?2 AND l.id = ?3 AND l.locale = ?4`,
+        [releaseId, 'docs.page', 'api-authentication', 'en'],
+      )
+    ).results[0];
+    check(
+      '正文里 api.operation 的链接原样保留为 ref:,站内链接解析为站内路径',
+      page !== undefined && page.body.includes('"href":"ref:api.operation:listMarkets"') && page.body.includes('"href":"/en/docs/api/errors"'),
+    );
   },
 
   // 版本存在且为 ready。
@@ -252,13 +281,66 @@ step() {
   echo "== $1(已用 $(($(date +%s) - started)) 秒) =="
 }
 
+# 在合法样本仓的副本里加两个多段 slug 的 docs.page,并引用 api.operation。
+add_docs() {
+  local repo="$1" dir
+  for page in authentication errors; do
+    dir="$repo/content/docs/api/$page"
+    mkdir -p "$dir"
+    cat > "$dir/item.json" <<JSON
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "api-$page",
+  "slug": "api/$page",
+  "stage": "published",
+  "workflow": [
+    { "stage": "draft", "by": "author", "at": "2026-01-01T00:00:00Z" },
+    { "stage": "published", "by": "editor", "at": "2026-01-03T00:00:00Z" }
+  ],
+  "refs": [{ "rel": "related", "target": "docs.page:quick-start" }],
+  "data": { "kind": "reference" }
+}
+JSON
+  done
+  node -e '
+    const file = process.argv[1];
+    const item = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
+    item.refs.push({ rel: "related", target: "api.operation:listMarkets" });
+    require("node:fs").writeFileSync(file, JSON.stringify(item, null, 2) + "\n");
+  ' "$repo/content/docs/api/authentication/item.json"
+  cat > "$repo/content/docs/api/authentication/en.mdx" <<'MDX'
+---
+title: "Authentication"
+description: "How requests are authenticated."
+---
+
+## Tokens
+
+Call [List markets](ref:api.operation:listMarkets) first, then read [errors](ref:docs.page:api-errors).
+MDX
+  cat > "$repo/content/docs/api/errors/en.mdx" <<'MDX'
+---
+title: "Errors"
+description: "Error codes."
+---
+
+## Codes
+
+Read [authentication](ref:docs.page:api-authentication) first.
+MDX
+}
+
 run_checks() {
-  local a="$tmp/bundle-a" b="$tmp/bundle-b" repo_b="$tmp/repo-b"
+  local a="$tmp/bundle-a" b="$tmp/bundle-b" repo_a="$tmp/repo-a" repo_b="$tmp/repo-b"
   local commit_a=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa commit_b=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-  step "0. 构建样本版本包 A,与改过内容的 B"
-  cli build "$root/test/fixtures/repos/valid" --channel production --commit "$commit_a" --out "$a"
-  cp -r "$root/test/fixtures/repos/valid" "$repo_b"
+  step "0. 构建样本版本包 A(含多段 slug 的 docs.page 与 api.operation 引用),与改过内容的 B"
+  cp -r "$root/test/fixtures/repos/valid" "$repo_a"
+  add_docs "$repo_a"
+  cli validate "$repo_a"
+  cli build "$repo_a" --channel production --commit "$commit_a" --out "$a"
+  cp -r "$repo_a" "$repo_b"
   sed -i 's/Intro paragraph/Revised intro paragraph/' "$repo_b/content/blog/hello-world/en.mdx"
   cli build "$repo_b" --channel production --commit "$commit_b" --out "$b"
   test "$(node -p "require('$a/release.json').releaseId")" != "$(node -p "require('$b/release.json').releaseId")"
@@ -266,35 +348,38 @@ run_checks() {
   step "1. 清掉上一次运行可能留下的测试数据"
   api cleanup "$a" "$b"
 
+  # 以下命令行一律收到 REMOTE_CHECK_DATABASE 的原值(库名时由命令行经接口解析)。
   step "2. migrate(运行两次:第二次不应用任何迁移)"
-  cli migrate --database "$REMOTE_CHECK_DATABASE_ID"
-  cli migrate --database "$REMOTE_CHECK_DATABASE_ID" | tee "$tmp/migrate-2.log"
+  cli migrate --database "$REMOTE_CHECK_DATABASE"
+  cli migrate --database "$REMOTE_CHECK_DATABASE" | tee "$tmp/migrate-2.log"
   grep -q '新应用 0 个' "$tmp/migrate-2.log"
   api check-tables
 
   step "3. 发布 A"
-  cli publish "$a" --database "$REMOTE_CHECK_DATABASE_ID" --bucket "$REMOTE_CHECK_BUCKET"
+  cli publish "$a" --database "$REMOTE_CHECK_DATABASE" --bucket "$REMOTE_CHECK_BUCKET"
 
   step "4. 按指针读回并比对"
   api check-pointer "$a" null
   api check-readback "$a"
+  api check-docs "$a"
 
   step "5. 发布改过内容的 B"
-  cli publish "$b" --database "$REMOTE_CHECK_DATABASE_ID" --bucket "$REMOTE_CHECK_BUCKET"
+  cli publish "$b" --database "$REMOTE_CHECK_DATABASE" --bucket "$REMOTE_CHECK_BUCKET"
   api check-pointer "$b" "$a"
   api check-readback "$b"
+  api check-docs "$b"
 
   step "6. rollback(不带 --to):指针指回 A"
-  cli rollback --database "$REMOTE_CHECK_DATABASE_ID" --source example --channel production
+  cli rollback --database "$REMOTE_CHECK_DATABASE" --source example --channel production
   api check-pointer "$a" "$b"
   api check-ready "$b"
 
   step "7. 重复发布 B:指针再次指向 B,上一个版本是 A"
-  cli publish "$b" --database "$REMOTE_CHECK_DATABASE_ID" --bucket "$REMOTE_CHECK_BUCKET"
+  cli publish "$b" --database "$REMOTE_CHECK_DATABASE" --bucket "$REMOTE_CHECK_BUCKET"
   api check-pointer "$b" "$a"
 
   step "8. 再发布一次 B:幂等,指针不变"
-  cli publish "$b" --database "$REMOTE_CHECK_DATABASE_ID" --bucket "$REMOTE_CHECK_BUCKET" | tee "$tmp/publish-again.log"
+  cli publish "$b" --database "$REMOTE_CHECK_DATABASE" --bucket "$REMOTE_CHECK_BUCKET" | tee "$tmp/publish-again.log"
   grep -q '已是当前版本' "$tmp/publish-again.log"
   api check-pointer "$b" "$a"
 
@@ -307,7 +392,7 @@ run_checks() {
 }
 
 main() {
-  # 库名 → 库标识(只留在环境变量里)。
+  # 辅助程序的查询用:库名 → 库标识(只留在环境变量里,不传给命令行)。
   if ! REMOTE_CHECK_DATABASE_ID="$(api resolve-database "$REMOTE_CHECK_DATABASE")" || [ -z "$REMOTE_CHECK_DATABASE_ID" ]; then
     echo "未通过:无法把测试库的名字解析成标识(检查库名与令牌权限)"
     return 1
@@ -324,7 +409,7 @@ main() {
   return "$status"
 }
 
-export -f api cli step run_checks
+export -f api cli step add_docs run_checks
 export tmp root started
 set +e
 main 2>&1 | mask

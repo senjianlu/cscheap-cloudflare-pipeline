@@ -204,3 +204,55 @@ export function createR2Client(runtime: Runtime, credentials: Credentials, bucke
     },
   };
 }
+
+// ---- 库名解析 ----
+
+/** D1 的库标识是 UUID;形如 UUID 的 `--database` 值按库标识原样使用,不发请求。 */
+export const DATABASE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** 列库接口的分页:每页条数与最多翻几页。 */
+const LIST_PER_PAGE = 1000;
+const LIST_MAX_PAGES = 20;
+
+export type DatabaseResolution =
+  | { readonly kind: 'id' | 'name'; readonly id: string }
+  | { readonly kind: 'not-found' }
+  | { readonly kind: 'ambiguous'; readonly count: number };
+
+/**
+ * 把 `--database` 的值解析成库标识:形如 UUID 的值原样返回;否则当作库名,经列库接口找名字完全相同的库。
+ * 接口按名字的查询未必是精确匹配,所以取回后再按名字逐一比较。接口失败时抛 RejectedError / UnknownOutcomeError。
+ */
+export async function resolveDatabase(
+  runtime: Runtime,
+  credentials: Credentials,
+  value: string,
+): Promise<DatabaseResolution> {
+  if (DATABASE_ID_PATTERN.test(value)) return { kind: 'id', id: value };
+  const base = `${API_BASE}/accounts/${encodeURIComponent(credentials.accountId)}/d1/database`;
+  const ids: string[] = [];
+  for (let page = 1; page <= LIST_MAX_PAGES; page += 1) {
+    const url = `${base}?name=${encodeURIComponent(value)}&page=${page}&per_page=${LIST_PER_PAGE}`;
+    const listed = await send(runtime, credentials, { method: 'GET', url }, (status, body) => {
+      const envelope = parseEnvelope(body);
+      if (status < 200 || status >= 300 || envelope?.success === false) {
+        throw new RejectedError(status, errorDetail(envelope, credentials));
+      }
+      if (envelope?.success !== true || !Array.isArray(envelope.result)) return undefined;
+      const info = (envelope as { result_info?: { total_count?: unknown } }).result_info;
+      return {
+        entries: envelope.result as { uuid?: unknown; name?: unknown }[],
+        total: typeof info?.total_count === 'number' ? info.total_count : undefined,
+      };
+    });
+    for (const entry of listed.entries) {
+      if (entry.name === value && typeof entry.uuid === 'string') ids.push(entry.uuid);
+    }
+    const seen = (page - 1) * LIST_PER_PAGE + listed.entries.length;
+    if (listed.entries.length < LIST_PER_PAGE || listed.total === undefined || seen >= listed.total) break;
+  }
+  const [id] = ids;
+  if (id === undefined) return { kind: 'not-found' };
+  if (ids.length > 1) return { kind: 'ambiguous', count: ids.length };
+  return { kind: 'name', id };
+}

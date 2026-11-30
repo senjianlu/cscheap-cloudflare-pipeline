@@ -21,10 +21,11 @@ const START_TAG = /<[A-Za-z][^>]*>/g;
 const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi;
 const STYLE_ATTRIBUTE = /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
-const EXTERNAL_HREF = /\bhref\s*=\s*["']?\s*(?!#)[^"'\s>]/i;
-const EXTERNAL_URL = /url\(\s*["']?\s*(?!#)[^"')\s]/i;
-const HREF_REASON = 'svg 含指向外部的引用(href 不是 # 开头的内部引用)';
-const URL_REASON = 'svg 含指向外部的引用(url(…) 不是 # 开头的内部引用)';
+// 以 `#` 开头的内部引用与以 `data:` 开头的内嵌数据(设计工具导出的 svg 常内嵌位图)都不算指向外部。
+const EXTERNAL_HREF = /\bhref\s*=\s*["']?\s*(?!#|data:)[^"'\s>]/i;
+const EXTERNAL_URL = /url\(\s*["']?\s*(?!#|data:)[^"')\s]/i;
+const HREF_REASON = 'svg 含指向外部的引用(href 不是 # 开头的内部引用或 data: 内嵌数据)';
+const URL_REASON = 'svg 含指向外部的引用(url(…) 不是 # 开头的内部引用或 data: 内嵌数据)';
 // CSS 的 @import 总是引入另一份样式表,不论写成 url(…) 还是直接写带引号的地址。
 const IMPORT_REASON = 'svg 含指向外部的引用(样式里的 @import)';
 

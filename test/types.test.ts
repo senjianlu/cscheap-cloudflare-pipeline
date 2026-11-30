@@ -39,9 +39,10 @@ describe('注册表', () => {
       'docs.page': 'git/required',
       'docs.api': 'git/generated',
       item: 'sync/none',
+      'api.operation': 'sync/none',
     });
     expect(GIT_TYPE_KEYS).toHaveLength(6);
-    expect(SYNC_TYPE_KEYS).toEqual(['item']);
+    expect(SYNC_TYPE_KEYS).toEqual(['item', 'api.operation']);
     expect(bodyModeOf('docs.api')).toBe('generated');
   });
 

@@ -47,6 +47,35 @@ import { movePointer, readPointer } from './pointer.ts';
 /** 分批上限:一个请求一个事务;单个 JSON 参数不超过 1 MB 且不超过 2000 行。 */
 export const BATCH_LIMITS = { maxRows: 2000, maxBytes: 1_000_000 } as const;
 
+/** 资源步骤同时处理的资源数上限。其余步骤串行。 */
+export const ASSET_CONCURRENCY = 6;
+
+/**
+ * 以有限并发对每一项执行 `run`。任一项失败后不再开始新的项,等已开始的项结束,再原样抛出最先发生的那个错误
+ * (所以失败的分类与串行时相同)。
+ */
+export async function forEachLimited<T>(
+  items: readonly T[],
+  limit: number,
+  run: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  let failure: { readonly error: unknown } | undefined;
+  const worker = async (): Promise<void> => {
+    while (failure === undefined && next < items.length) {
+      const item = items[next] as T;
+      next += 1;
+      try {
+        await run(item);
+      } catch (error) {
+        failure ??= { error };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  if (failure !== undefined) throw failure.error;
+}
+
 export interface PublishOptions {
   readonly bundleDir: string;
   readonly database: string;
@@ -201,17 +230,17 @@ export async function publishBundle(options: PublishOptions, context: PublishCon
   );
   const expectedCurrent = entry.pointer?.current_release;
 
-  // 1. 资源:逐个核对存在与大小,缺的上传并读回。
+  // 1. 资源:以有限并发逐个核对存在与大小,缺的上传并读回(每个资源内部仍是「查 → 传 → 核对」)。
   await timed(
     log,
     clock,
     '资源',
     async () => {
       let uploaded = 0;
-      for (const asset of rows.release_assets) {
+      await forEachLimited(rows.release_assets, ASSET_CONCURRENCY, async (asset) => {
         const key = bundleAssetPath(asset.sha256, asset.name);
         if (await ensureObject(r2, '资源', key, await reader.read(key), asset.mime)) uploaded += 1;
-      }
+      });
       return uploaded;
     },
     (uploaded) => `共 ${rows.release_assets.length} 个,上传 ${uploaded} 个`,

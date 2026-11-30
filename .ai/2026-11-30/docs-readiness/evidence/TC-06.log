@@ -1,0 +1,22 @@
+# rawf-evidence v1
+tc: TC-06
+label: 
+cmd: pnpm exec vitest run test/validate-strict.test.ts
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 56c8585370e339ff33c3de6f216d28f9551cb475 dirty
+started: 2026-11-30T14:29:15+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  14:29:16
+   Duration  1.39s (tests 59%, import 32%, transform 8%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T14:29:17+09:00
+bytes: 198

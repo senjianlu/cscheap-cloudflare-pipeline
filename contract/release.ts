@@ -10,12 +10,12 @@ import {
   HttpsUrl,
   Id,
   Locale,
+  MultiSlug,
   NormalizedUtcDateTime,
   SHA256_PATTERN,
   Sha256,
   ShortName,
   SitePath,
-  Slug,
   TermKey,
   UtcDateTime,
   normalizeUtc,
@@ -258,7 +258,8 @@ export const EntryRow = z.strictObject({
   release_id: ReleaseId,
   type: GitTypeKeySchema,
   id: Id,
-  slug: Slug,
+  /** 单段或多段(类型登记为 `multi` 时可含 `/`);段数是否符合该类型由信封的 schema 判定。 */
+  slug: MultiSlug,
   category: TermKey.nullable(),
   /** 规范化后的 UTC 时间(小数固定九位),保证按文本排序即按时间排序。 */
   published_at: NormalizedUtcDateTime.nullable(),

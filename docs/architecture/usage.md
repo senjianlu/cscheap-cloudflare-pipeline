@@ -1,7 +1,7 @@
 # 接入方式
 
 > **状态**:校验与编译的命令行(`validate`、`build`)、发布的命令行(`migrate`、`publish`、`rollback`)与可复用
-> GitHub 工作流都已实现;工作流尚未被内容仓实际调用过。首批使用方接入前不打 tag。
+> GitHub 工作流都已实现。首个使用方已按 tag 接入;版本变化与升级时要注意的行为变化见 `CHANGELOG.md`。
 
 ## 引用契约
 
@@ -31,30 +31,34 @@ const item: Item = contract.item.parse(itemJson);
 同一个包带一个命令行 `content-pipeline`(安装后在 `node_modules/.bin/` 下):
 
 ```bash
-# 只校验(供内容仓的 PR 检查使用);--json 输出同一份问题清单
-content-pipeline validate . [--json]
+# 只校验(供内容仓的 PR 检查使用);--json 输出同一份问题清单;--strict:有过期译文时也失败
+content-pipeline validate . [--json] [--strict]
 
 # 校验通过后按频道编译,写出版本包;输出目录必须不存在或为空
 content-pipeline build . --channel production --commit <40 位提交号> --out <输出目录>
 ```
 
-退出码:0 = 成功,1 = 有校验或编译错误(`build` 不写任何输出),2 = 用法或环境错误。校验规则、编译规则与版本包的
-内容见 [pipeline.md](pipeline.md)。这两个命令都只读内容仓,不访问网络,不需要任何凭据。
+退出码:0 = 成功,1 = 有校验或编译错误(`build` 不写任何输出;`validate --strict` 遇到过期译文也是 1),
+2 = 用法或环境错误。`validate` 会在内存里把每个频道完整构建一次,所以 svg 的禁用内容、读不出宽高的位图、超过体积上限的
+页对象在 PR 上就能发现。校验规则、编译规则与版本包的内容见 [pipeline.md](pipeline.md)。这两个命令都只读内容仓,
+不访问网络,不需要任何凭据。
 
 发布侧的三个命令经 Cloudflare REST API 访问目标库与目标桶:
 
 ```bash
 # 把尚未应用的迁移应用到目标库(重复运行无副作用;每次发布之前运行)
-content-pipeline migrate --database <D1 库标识>
+content-pipeline migrate --database <D1 库标识或库名>
 
 # 把版本包写入 D1 / R2,核对后置为就绪并切换频道指针;--no-activate 只写到就绪
-content-pipeline publish <版本包目录> --database <D1 库标识> --bucket <R2 桶名> [--no-activate]
+content-pipeline publish <版本包目录> --database <D1 库标识或库名> --bucket <R2 桶名> [--no-activate]
 
 # 把指针指向目标版本;不给 --to 时取指针的上一个版本。只改指针,不删数据
-content-pipeline rollback --database <D1 库标识> --source <来源> --channel <频道> [--to <releaseId>]
+content-pipeline rollback --database <D1 库标识或库名> --source <来源> --channel <频道> [--to <releaseId>]
 ```
 
 - 目标由参数给出,不写进版本包;同一个版本包可以发布到不同的库与桶。
+- `--database` 形如 UUID 时按库标识使用;否则按库名经接口查出唯一的同名库,找不到或有重名时以 2 退出(不发任何写请求)。
+  传库名时令牌还要能列出账户下的 D1 库(D1 的编辑权限已包含)。
 - 账户标识与令牌只从环境变量 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN` 读取,不接受命令行参数,不写日志。
   令牌需要目标库的编辑权限与目标桶的读写权限。缺环境变量时以 2 退出。
 - 退出码:0 = 成功;1 = 发布被拒或失败(含激活冲突),标准错误里有原因码与停在哪一步;2 = 用法或环境错误。
@@ -77,7 +81,7 @@ jobs:
     with:
       pipeline-ref: <tag>            # 必须与上一行 @ 后面的引用一致
       channels: preview production
-      database: <D1 库标识>
+      database: <D1 库标识或库名>
       bucket: <R2 桶名>
     secrets:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -88,10 +92,11 @@ jobs:
 |---|---|---|
 | `pipeline-ref` | 是 | 本仓的 tag 或提交号。可复用工作流在运行时拿不到自己被引用的版本,所以由调用方显式传入;**必须与 `uses:` 里 `@` 后面写的引用一致**,这样工作流文件与它检出并执行的代码才是同一个版本 |
 | `channels` | 是 | 要发布的频道,空格分隔;须是 `site.json` 的 `channels` 里的名字 |
-| `database` | 是 | 目标 D1 库的标识 |
+| `database` | 是 | 目标 D1 库的标识或库名(规则同命令行的 `--database`) |
 | `bucket` | 是 | 目标 R2 桶的名字 |
 | `content-path` | 否 | 内容根目录(`site.json` 所在目录)在内容仓里的路径;默认仓根 |
 | `activate` | 否 | 发布后是否切换频道指针;默认 `true`,`false` 只写到就绪 |
+| `strict` | 否 | 校验时带 `--strict`:有过期译文(改了主稿而没改译文)即失败、不发布任何频道;默认 `true`。设为 `false` 时过期译文只作警告,该语言照旧不发布(0.1.0 的行为)。导航条目因目标不在某个频道而被滤除的警告不受它影响 |
 
 | 密钥 | 说明 |
 |---|---|
@@ -103,7 +108,8 @@ jobs:
 - 工作流检出内容仓与本仓(`pipeline-ref`),按**本仓的锁文件**安装依赖并构建,再运行命令行;不经 git 依赖安装,
   所以依赖版本与本仓 CI 一致。版本包的提交号取触发工作流的那次提交。
 - `validate` 失败时不发布任何频道。某个频道构建或发布失败不影响其余频道,但整个任务以失败结束。
-- 对同一个 `database` 设了并发组:同一目标的发布排队执行,不取消正在运行的那次。
+- 对同一个 `database` 设了并发组:同一目标的发布排队执行,不取消正在运行的那次。并发组按输入的原值区分,
+  同一个库请固定用库名或固定用库标识。
 - 任务失败后重新运行即可:已完成的写入只会被确认一遍。
 
 ## 内容仓的文件
@@ -165,7 +171,12 @@ JSON Schema 只覆盖结构;取值集合来自 `site.json` 的规则与跨字段
 - 每个请求先按 `(source, channel)` 取频道指针,其后所有查询显式带 `release_id`。
 - 渲染所需的配置(语言、`urlPattern`、外部资源域名)从该版本的 `releases.site` 读取。
 - 正文在 `objects.body`,是页对象的规范 JSON;用 `PageObject` 解析后按 AST 渲染。遇到 `ref:<类型>:<键>` 链接
-  与 `EntityCard` 时在渲染期解析实体,目标缺失则降级为纯文本。
+  与 `EntityCard` 时在渲染期解析实体,目标缺失则降级为纯文本。指向同步类型的引用由读取端解析成它自己的地址:
+  `item:<命名空间>/<名称>` 是同步方的实体;`api.operation:<操作标识>` 是不经管线发布、由读取端按接口描述渲染的
+  接口参考页(如 `ref:api.operation:listMarkets`),这样链接与部署环境无关。
+- 按 `(类型, slug)` 查条目时注意:`docs.page` 这类 `multi` 类型的 slug 可能含 `/`(如 `api/authentication`)。
+  读取端若按路径段拆分 URL,须把 `urlPattern` 里 `{slug}` 位置及其后的各段拼回,再按 `entries.slug` 查。
+  空 slug(如文档站的介绍页或首页)管线不提供,由读取端特殊处理。
 
 ## 本仓的检查命令
 
@@ -176,4 +187,4 @@ JSON Schema 只覆盖结构;取值集合来自 `site.json` 的规则与跨字段
 | `pnpm run gen:schemas` | 从 `contract/` 重新生成 `schemas/` |
 | `pnpm run check:schemas` | 核对 `schemas/` 与重新生成的结果无差异 |
 | `pnpm run smoke:consumer` | 把本仓打包装进独立项目,离线完成类型检查,并用安装得到的命令行对样本仓运行 `validate` 与 `build` |
-| `bash scripts/remote-check.sh` | 对一个**测试用**的 D1 库与 R2 桶经真实接口跑一遍迁移、发布、读回比对、回滚与重复发布,结束时删掉测试数据。需要环境变量 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`、`REMOTE_CHECK_DATABASE`(测试库的名字或标识)、`REMOTE_CHECK_BUCKET`;不在 CI 里运行 |
+| `bash scripts/remote-check.sh` | 对一个**测试用**的 D1 库与 R2 桶经真实接口跑一遍迁移、发布、读回比对、回滚与重复发布,结束时删掉测试数据。需要环境变量 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`、`REMOTE_CHECK_DATABASE`(测试库的名字或标识,原样传给命令行的 `--database`)、`REMOTE_CHECK_BUCKET`;不在 CI 里运行 |

@@ -4,6 +4,7 @@
 // 两类情况下,最终库与桶的内容都与一次成功的发布完全相同(逐表逐行、逐对象比对)。
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  DATABASE,
   type Fault,
   type FakeCloudflare,
   type FakeRequest,
@@ -75,7 +76,7 @@ async function publishSmallBatches(scenario: string): Promise<{ code: number; re
     await publishBundle(
       {
         bundleDir: sample.dir,
-        database: 'test-database',
+        database: DATABASE,
         bucket: 'test-bucket',
         activate: true,
         batch: { maxRows: 1, maxBytes: 1_000_000 },

@@ -43,7 +43,7 @@ Git 侧键名用 camelCase,D1 列名用 snake_case(项目约定)。
 | `schemaVersion` | 是 | 等于 `CONTRACT_VERSION` | 项目约定 |
 | `type` | 是 | 注册表里来源为 git、且在 `site.types` 中启用的类型键 | 项目约定 |
 | `id` | 是 | 类型内唯一、永不改;小写字母、数字,以单个 `.` `_` `-` 分隔;全局引用写作 `<type>:<id>` | 项目约定 |
-| `slug` | 是 | URL 段,只含小写字母、数字、短横线,各语言相同;可改,改动须登记重定向 | 字符集取自 [RFC 3986 §2.3](https://www.rfc-editor.org/rfc/rfc3986#section-2.3) 的非保留字符子集;其余为项目约定 |
+| `slug` | 是 | URL 段,只含小写字母、数字、短横线,各语言相同;可改,改动须登记重定向。注册表里 `slugSegments` 为 `multi` 的类型(目前只有 `docs.page`)可用单个 `/` 分成多段(如 `api/authentication`),每段同上;不允许空段、首尾的 `/`、`.` 或 `..` 段,总长至多 200 | 字符集取自 [RFC 3986 §2.3](https://www.rfc-editor.org/rfc/rfc3986#section-2.3) 的非保留字符子集;其余为项目约定 |
 | `stage` | 是 | `draft` / `reviewed` / `published` / `held` / `retired`;哪个 `stage` 进哪个频道由 `site.channels` 决定 | 项目约定(沿用现有文档仓已在用的审核流) |
 | `workflow[]` | 是 | 只追加,至少一项:`{stage, by, at, note?}`;`by` 在 `site.actors` 内;时间不减;末项 `stage` 等于顶层 `stage` | 项目约定 |
 | `publishedAt`、`updatedAt` | 否 | UTC 时间(§8)。`publishedAt` 缺省时取 `workflow` 中首次进入 `published` 的时间;`updatedAt` 表示实质修订 | 时间格式见 [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339);缺省规则为项目约定 |
@@ -141,7 +141,8 @@ Git 侧键名用 camelCase,D1 列名用 snake_case(项目约定)。
 ## 2. 类型注册表
 
 每个类型登记:来源(`git` / `sync`)、正文模式(`required` / `optional` / `none` / `generated`)、`data` 的 schema、
-`l10n` 的 schema、`data` 里的资源字段(`assetFields`)、被提升为必填的信封字段、默认图标。URL 模式与是否启用由
+`l10n` 的 schema、`data` 里的资源字段(`assetFields`)、被提升为必填的信封字段、默认图标;Git 类型还可登记
+`slugSegments`(`single` 为缺省,`multi` 允许多段 slug,见 §1)。URL 模式与是否启用由
 `site.json` 决定,不进注册表。注册表本身为项目约定;个别字段的外部依据单独标注。
 
 | 类型 | 来源 | 正文 | 提升必填 | `data` 必填 | `data` 可选 | 默认图标 |
@@ -150,9 +151,10 @@ Git 侧键名用 camelCase,D1 列名用 snake_case(项目约定)。
 | `wiki.site` | git | optional | — | `name`、`url`、`code` | `affUrl`、`featured`、`order`、`risk`、`rating{provider, url, score?, reviews?, ratedAt?}`、`marketCode`、`foundedYear`、`sameAs[]`、`logo` | `globe` |
 | `wiki.event` | git | required | — | `eventKind`、`startDate` | `endDate`、`datePrecision`、`officialUrl`、`location{name, address}`、`organizer` | `calendar` |
 | `wiki.guide` | git | required | — | `guideKind` | `difficulty`、`term` | `book-open` |
-| `docs.page` | git | required | — | `kind` | `deprecated`、`projects[]` | `file-text` |
+| `docs.page`(多段 slug) | git | required | — | `kind` | `deprecated`、`projects[]` | `file-text` |
 | `docs.api` | git | generated | — | `spec`、`operationId` | `deprecated` | `braces` |
 | `item` | sync | none | —(不经本仓校验) | — | — | `package` |
+| `api.operation` | sync | none | —(不经本仓校验) | — | — | `braces` |
 
 字段取值(未标出处的为项目约定):
 
@@ -178,8 +180,8 @@ Git 侧键名用 camelCase,D1 列名用 snake_case(项目约定)。
 仓里没有正文文件,单元只有 `item.json`。`data.spec` 给出 `site.specs` 里的描述键,连同该类型的定位字段
 (对 `docs.api` 是 `operationId`)确定来源。**有哪些语言 = 该描述键登记了哪些语言的文件**;各语言的标题与描述取自
 对应语言描述文件中该操作的摘要与说明。契约只定义定位字段与 `site.specs` 的结构;**从描述文件生成页面尚未实现**:
-目前 `validate` 校验这类单元的 `item.json` 与适用的公共检查并要求不带正文文件,`build` 在这类单元进入目标频道时
-报「尚不支持」(见 [pipeline.md](pipeline.md))。
+目前 `validate` 校验这类单元的 `item.json` 与适用的公共检查并要求不带正文文件(它在内存里做的构建期检查不因这类单元
+报错),`build` 在这类单元进入目标频道时报「尚不支持」(见 [pipeline.md](pipeline.md))。
 
 ### 2.2 全局引用与同步类型
 
@@ -188,9 +190,13 @@ Git 侧键名用 camelCase,D1 列名用 snake_case(项目约定)。
 - Git 类型的键是 `id`,例如 `wiki.site:example-market`。
 - 同步类型的键按其登记的格式。`item` 的键是 `<命名空间>/<名称>`:命名空间为 slug 格式;名称只含
   [RFC 3986 的非保留字符](https://www.rfc-editor.org/rfc/rfc3986#section-2.3),其余字符按百分号编码(大写十六进制)。
+  `api.operation` 的键是接口描述里的操作标识:1–128 个字母、数字、`_`、`.`、`-`(常见的 OpenAPI `operationId` 写法,
+  与 `docs.api` 的 `data.operationId` 同格式),例如 `api.operation:listMarkets`。
 
-同步类型(`item`)只登记类型键与引用键格式,使内链解析与引用边对两类实体走同一套规则;它没有模板、没有 `stage`,
-数据与表结构归同步方。
+同步类型(`item`、`api.operation`)只登记类型键与引用键格式,使内链解析与引用边对两类实体走同一套规则;它们没有模板、
+没有 `stage`,`site.json` 也不为它们配置 `urlPattern`。指向同步类型的引用是**软引用**:只校验格式,目标是否存在不由
+管线判断;编译时正文里的 `ref:<类型>:<键>` 原样保留并记一条引用边,由读取端在渲染时解析成它自己的地址(管线外的页面,
+如由读取端按接口描述渲染的接口参考页,就用 `api.operation` 引用,从而与部署环境无关)。数据与表结构归同步方或读取端。
 
 ## 3. 正文 AST
 
@@ -273,7 +279,7 @@ D1 的容量限制见[官方限制页](https://developers.cloudflare.com/d1/plat
 | `releases` | `release_id` | `source`、`channel`、`commit_sha`、`contract_version`、`status`(`writing` / `ready`)、`expected`(JSON)、`assets_verified`(0 / 1)、`site`(JSON 快照)、`created_at` |
 | `channel_pointers` | `(source, channel)` | `current_release`、`previous_release`(可空)、`activated_at`。某来源某频道从未激活时**没有这一行** |
 | `objects` | `sha256` | `kind`(目前只有 `page`)、`size`、`body`(页对象的规范 JSON)。内容寻址、不可变、跨版本去重 |
-| `entries` | `(release_id, type, id)` | `slug`、`category`、`published_at`、`updated_at`(两列都是规范化的 UTC 时间,见 §8)、`noindex`、`meta`(JSON)、`data`(JSON) |
+| `entries` | `(release_id, type, id)` | `slug`(`multi` 类型的值可能含 `/`)、`category`、`published_at`、`updated_at`(两列都是规范化的 UTC 时间,见 §8)、`noindex`、`meta`(JSON)、`data`(JSON) |
 | `entry_locales` | `(release_id, type, id, locale)` | `title`、`description`、`seo_title`、`summary`、`image_alt`、`l10n`(JSON)、`object_sha256`(空 = 无正文) |
 | `entry_tags` | `(release_id, tag, type, id)` | — |
 | `links` | `(release_id, source_type, source_id, source_locale, target_type, target_key, rel)` | —。`source_locale` 为空串表示语言无关(信封 `refs`) |
@@ -291,7 +297,7 @@ D1 的容量限制见[官方限制页](https://developers.cloudflare.com/d1/plat
 
 | 索引 | 列 | 用途 |
 |---|---|---|
-| `entries_release_type_slug`(唯一) | `(release_id, type, slug)` | 按 slug 取单页;保证同类型内 slug 唯一 |
+| `entries_release_type_slug`(唯一) | `(release_id, type, slug)` | 按 slug 取单页;保证同类型内 slug 唯一。`multi` 类型的 slug 可能含 `/`:读取端若按路径段拆分 URL,须把 urlPattern 里 `{slug}` 及其后的各段拼回再查 |
 | `entries_release_type_published` | `(release_id, type, published_at DESC)` | 按类型的时间倒序列表 |
 | `entries_release_type_category_published` | `(release_id, type, category, published_at DESC)` | 按分类的列表 |
 | `links_release_target` | `(release_id, target_type, target_key, source_type)` | 反向链接 |
@@ -387,9 +393,9 @@ D1 的容量限制见[官方限制页](https://developers.cloudflare.com/d1/plat
 
 ## 9. 版本演进
 
-- 首批使用方接入前不打 tag,允许无迁移地调整契约。
-- 接入后:破坏性变更(删改字段、收紧取值、改表结构或路径)升主版本,`CONTRACT_VERSION` 加一,
-  并在 `CHANGELOG.md` 写迁移步骤;新增可选字段、新增类型、新增组件属于兼容变更。
+- 首个使用方已按 tag(自 `v0.1.0` 起)接入,契约的变更按下面的规则走。
+- 破坏性变更(删改字段、收紧取值、改表结构或路径)升主版本,`CONTRACT_VERSION` 加一,
+  并在 `CHANGELOG.md` 写迁移步骤;新增可选字段、新增类型、新增组件、放宽取值(如为某个类型开启多段 slug)属于兼容变更。
 - AST 只做加法扩展;既有节点的形状不改(既有渲染器依赖它们)。
 - 新增内容类型不需要迁移:在注册表登记、生成对应的 JSON Schema 与模板即可。
 

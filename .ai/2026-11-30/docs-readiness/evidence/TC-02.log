@@ -1,0 +1,22 @@
+# rawf-evidence v1
+tc: TC-02
+label: 
+cmd: pnpm exec vitest run test/slug.test.ts
+cwd: /home/rabbir/Projects/cscheap-cloudflare-pipeline
+git_head: 56c8585370e339ff33c3de6f216d28f9551cb475 dirty
+started: 2026-11-30T14:28:57+09:00
+--- output ---
+
+ RUN  v5.1.0 /home/rabbir/Projects/cscheap-cloudflare-pipeline
+
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  14:28:58
+   Duration  1.06s (tests 75%, import 20%, transform 5%, worker 1%)
+
+
+--- end ---
+exit: 0
+finished: 2026-11-30T14:28:59+09:00
+bytes: 211

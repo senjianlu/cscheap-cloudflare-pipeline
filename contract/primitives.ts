@@ -85,6 +85,16 @@ export type Sha256 = z.infer<typeof Sha256>;
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const Slug = z.string().max(96).regex(SLUG_PATTERN, 'slug 只允许小写字母、数字与短横线');
 
+/**
+ * 多段 slug:以单个 `/` 分隔的若干段,每段的格式同 slug。不允许空段、首尾的 `/`,也不会出现 `.` 或 `..` 段。
+ * 只有注册表里 `slugSegments: 'multi'` 的类型使用它。
+ */
+export const MULTI_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/;
+export const MultiSlug = z
+  .string()
+  .max(200)
+  .regex(MULTI_SLUG_PATTERN, 'slug 只允许以 / 分隔的若干段,每段为小写字母、数字与短横线');
+
 /** 类型内唯一标识:小写字母、数字,以单个点、下划线或短横线分隔。 */
 export const ID_BODY = '[a-z0-9]+(?:[._-][a-z0-9]+)*';
 export const ID_PATTERN = new RegExp(`^${ID_BODY}$`);

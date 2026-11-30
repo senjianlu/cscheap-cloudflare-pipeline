@@ -190,7 +190,6 @@ describe('svg 只检查不改写', () => {
     ['@import 在带属性的 <style> 块里', wrap('<style type="text/css">\n  @import "theme.css";\n</style>')],
     ['@import 在 style 属性里', wrap('<rect width="10" height="10" style="@import \'theme.css\'; fill: #369"/>')],
     ['文字与 <style> 块里都有 @import', wrap('<text x="1" y="8">@import</text><style>@import "theme.css";</style>')],
-    ['data: 地址', wrap('<rect fill="url(data:image/svg+xml;base64,AAAA)"/>')],
   ];
 
   it.each(externalUrls)('样式里指向外部的引用被拒:%s', async (name, content) => {
@@ -280,8 +279,39 @@ describe('svg 只检查不改写', () => {
   it.each([
     ['xlink:href 指向外部', wrap('<use xlink:href="other.svg#icon"/>')],
     ['大写的 <SCRIPT', wrap('<SCRIPT>x</SCRIPT>')],
-    ['data: 地址', wrap('<image href="data:image/png;base64,AAAA"/>')],
   ])('同一类情形的其他写法也被拒:%s', (name, content) => {
     expect(svgRejection(Buffer.from(content))).toBeDefined();
+  });
+
+  // 0.2.0 起:href 与 url(…) 的值以 data: 开头(内嵌数据,设计工具导出的 svg 常内嵌位图)不算指向外部。
+  const PNG_DATA =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  it.each([
+    ['href 为 data: 内嵌位图', `<image href="${PNG_DATA}" width="10" height="10"/>`],
+    ['xlink:href 为 data: 内嵌位图(单引号)', `<image xlink:href='${PNG_DATA}' width="10" height="10"/>`],
+    ['表现属性 url(…) 为 data:', '<rect width="10" height="10" fill="url(data:image/svg+xml;base64,AAAA)"/>'],
+    ['style 属性 url(…) 为带引号的 data:', `<rect width="10" height="10" style="fill: url( '${PNG_DATA}' )"/>`],
+    ['<style> 块 url(…) 为 DATA:(大写)', `<style>rect { fill: url("DATA:image/png;base64,AAAA"); }</style><rect/>`],
+  ])('内嵌位图放行:%s', async (name, inner) => {
+    const content = wrap(inner);
+    expect(svgRejection(Buffer.from(content))).toBeUndefined();
+    const repo = variant((edit) => edit.write('assets/diagram.svg', content));
+    const built = await build(`合法 svg(data:${name})→ build`, repo.dir);
+    expect(built.errors).toEqual([]);
+    expect(built.code).toBe(0);
+  });
+
+  it.each([
+    ['href 指向外部地址', `<image href="https://example.com/a.png"/>`, /href/],
+    ['data: 内嵌位图之外另有外部 href', `<image href="${PNG_DATA}"/><image href="https://example.com/a.png"/>`, /href/],
+    ['data: 内嵌位图之外另有外部 url(…)', `<image href="${PNG_DATA}"/><rect fill="url(paint.svg#g)"/>`, /url/],
+    ['data 不作协议(相对路径 data/x.png)', '<image href="data/x.png"/>', /href/],
+  ])('指向外部地址的图仍被拒:%s', async (name, inner, message) => {
+    const content = wrap(inner);
+    expect(svgRejection(Buffer.from(content))).toMatch(message);
+    const repo = variant((edit) => edit.write('assets/diagram.svg', content));
+    const built = await build(`违规 svg(data:${name})→ build`, repo.dir);
+    expect(built.code).toBe(1);
+    expect(existsSync(built.out)).toBe(false);
   });
 });

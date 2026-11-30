@@ -5,6 +5,42 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+让一个现有的文档仓能以原网址接入所需的两项契约能力,加上首个使用方接入后暴露的几项毛刺的修补。
+`CONTRACT_VERSION` 仍为 1;对按 v0.1.0 接入的使用方,除下面「行为变化」所列外行为不变。项目决策 0006。
+
+### 行为变化(升级前请读)
+
+- **可复用工作流新增输入 `strict`,默认 `true`**:校验步骤带上 `validate --strict`,仓里有过期译文(改了主稿而没改译文)
+  时校验失败、不发布任何频道;0.1.0 只给出警告并跳过该语言。要保持旧行为,在调用处写 `strict: false`。
+  只有过期译文这一种警告受影响;「导航条目因目标不在该频道而被滤除」的警告在 `--strict` 下仍只是警告。
+- **`multi` 类型的 slug 可能含 `/`**:`docs.page` 的 `slug` 可写成多段(如 `api/authentication`),`entries.slug`
+  随之可能含 `/`。读取端按 `(类型, slug)` 查条目时,若按路径段拆分 URL,须把 `urlPattern` 里 `{slug}` 及其后的各段拼回。
+  其余类型的 slug 规则不变。
+- `validate` 在内存里对每个频道完整构建一次,所以 svg 的禁用内容、读不出宽高的位图、超过 256 KiB 的页对象这类原本
+  只有 `build` 才报的错误,`validate` 现在也报(退出 1)。进入频道的 `generated` 类型不受影响。
+
+### Added
+
+- 类型注册表的 `slugSegments`(`single` 缺省 / `multi`)与 `slugSegmentsOf`、`slugSchemaOf`;基础类型 `MultiSlug`、
+  `MULTI_SLUG_PATTERN`。首批只有 `docs.page` 为 `multi`。
+- 同步类型 `api.operation`:不经管线发布、由读取端渲染的接口参考页。`ref:api.operation:<操作标识>`、信封 `refs`
+  与导航都可引用它,只校验格式,编译后原样保留并记引用边。
+- `validate --strict`:过期译文也以 1 退出(该条仍标为警告,`--json` 的 `ok` 为 `false`)。
+- `migrate`、`publish`、`rollback` 的 `--database`(与可复用工作流的 `database` 输入)接受库名:形如 UUID 的值按库标识
+  使用;否则经列库接口查出唯一的同名库,找不到或有重名时以 2 退出,不发任何写请求。
+
+### Changed
+
+- svg 检查:`href` / `url(…)` 的值以 `data:` 开头时不算指向外部的引用(设计工具导出的 svg 常内嵌位图);其余判定不变。
+- 发布的资源步骤改为有限并发(同时至多 6 个),每个资源内部仍是「查 → 传 → 核对」;任一资源失败的原因码与串行时相同,
+  重跑即可继续。其余步骤仍串行。
+- `scripts/remote-check.sh` 把 `REMOTE_CHECK_DATABASE` 原样传给命令行(库名由命令行解析),样本加入多段 slug 的
+  `docs.page` 与 `api.operation` 引用。`scripts/smoke-consumer.sh` 的「包里不该有的目录」检查补上 `publish/`。
+- `templates/docs.page` 的示例 slug 改为多段写法。
+- 文档:`docs/architecture/` 的 contract、pipeline、publishing、usage 随之更新,并更正「首批使用方接入前不打 tag」等过时表述。
+
 ## [0.1.0] - 2026-11-30
 
 首个可用版本:内容契约 v1、校验与编译(版本包)、发布(`migrate` / `publish` / `rollback`)与可复用工作流。
