@@ -51,7 +51,16 @@ self_case() {
     identical) ;;
     missing) rm "$dir/$victim_name" ;;
     extra) echo '{}' > "$dir/unexpected.schema.json" ;;
-    changed) sed -i '0,/"type": "object"/s//"type": "array"/' "$dir/$victim_name" ;;
+    changed)
+      # 在临时副本里制造一次真实字段变化，兼容 macOS 和 Linux。
+      node -e '
+        const fs = require("node:fs");
+        const path = process.argv[1];
+        const schema = JSON.parse(fs.readFileSync(path, "utf8"));
+        schema.type = schema.type === "object" ? "array" : "object";
+        fs.writeFileSync(path, JSON.stringify(schema, null, 2) + "\n");
+      ' "$dir/$victim_name" || exit 2
+      ;;
   esac
   if compare "$dir" "$generated" > "$tmp/case-$name.log" 2>&1; then
     return 0

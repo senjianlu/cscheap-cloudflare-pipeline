@@ -34,6 +34,7 @@ fi
 name="$(node -p "require('./package.json').name")"
 bin="$(node -p "Object.keys(require('./package.json').bin)[0]")"
 sample="$root/test/fixtures/repos/valid"
+manager="$(node -p "require('./package.json').packageManager")"
 typescript="$(node -p "require('./package.json').devDependencies.typescript")"
 
 echo "== 3. 独立项目:离线安装 =="
@@ -42,6 +43,7 @@ mkdir -p "$consumer"
 cat > "$consumer/package.json" <<JSON
 {
   "name": "contract-consumer-smoke",
+  "packageManager": "$manager",
   "version": "0.0.0",
   "private": true,
   "type": "module",
