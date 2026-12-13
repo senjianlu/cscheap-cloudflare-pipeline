@@ -21,7 +21,7 @@
 | premise | 方案对现有代码、数据或环境的前提不成立;`detail` 须给出与方案矛盾的代码位置 |
 | requirement | 方案缺失或做错了「需求原文」要求的东西,无法达成交付 |
 | contract | 契约、数据模型、接口或失败路径设计错误 |
-| convention | 与既有约定(AGENTS.md、CLAUDE.md、docs/decisions)或现有行为冲突 |
+| convention | 与既有约定(AGENTS.md、CLAUDE.md、docs/decisions、已安装的栈规范 skill 即 `.agents/skills/*/SKILL.md`)或现有行为冲突 |
 | feasibility | 方案自相矛盾或不可实施 |
 
 `category` 标的是缺陷类型,与问题出现在 plan 的哪一节无关:接口矛盾即使只体现在
@@ -50,7 +50,8 @@ major 的判据:若该问题留到实现阶段才被发现,是否需要推翻已
 1. 达成需求:方案能否交付「需求原文」要的东西,有没有缺失或做错的部分
 2. 契约与正确性:契约、数据模型、接口、失败路径
 3. 前提:方案对现有代码、数据、环境的描述是否成立
-4. 与既有约定的冲突:AGENTS.md、CLAUDE.md、docs/decisions、现有行为
+4. 与既有约定的冲突:AGENTS.md、CLAUDE.md、docs/decisions、已安装的栈规范 skill
+   (`.agents/skills/*/SKILL.md`,存在才读)、现有行为
 5. 可实施性:方案内部是否自洽
 6. 范围自省:方案是否超出「需求原文」?「改动范围」「实现方案」中不是需求直接
    要求的条目,plan 是否说明了"实现必需"的理由;顺手项是否已移入「非目标」。

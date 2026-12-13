@@ -15,6 +15,9 @@
 # 评审模型缺省用 Codex 自身配置的默认值;用户明确点名时在 plan.md frontmatter 记
 # plan_review_model / plan_review_effort,脚本据此给 codex exec 加 -m 与
 # -c model_reasoning_effort(见 docs/decisions/t0016)。
+# 评审账号:codex 原样继承本脚本的环境,调用方可用环境变量 CODEX_HOME 指定本轮
+# 所用的 Codex 账号目录,不指定即默认登录;脚本只在它非空时回显一行,不设置、不
+# 清除、不校验(见 docs/decisions/t0018)。
 #
 # 分轮模式(docs/decisions/t0015):第 1 轮全量评审(调查按需);第 2 轮起核验
 # 评审(只核上一轮阻断问题与本轮修订部分,未修订部分只有 plan-blocker 可阻断)。
@@ -475,6 +478,8 @@ raw="$task_dir/.plan-review-raw-$nn.json"
 events="$task_dir/.plan-review-raw-$nn.events.jsonl"
 rm -f "$raw" "$events"
 
+# 调用方指定了账号目录时回显,让本轮用的是哪个目录在输出里看得见
+[ -z "${CODEX_HOME:-}" ] || echo "本轮 codex 使用环境变量 CODEX_HOME 指定的账号目录:$CODEX_HOME" >&2
 # model_args 为空(四个字段都没写)时,下面的参数序列与 1.5.x 逐项相同
 [ -z "$model_note" ] || echo "评审模型按 plan.md frontmatter 的指定:$model_note" >&2
 setsid codex exec "${model_args[@]}" --json --sandbox read-only -C "$proj" \

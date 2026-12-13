@@ -1,5 +1,15 @@
 # t0013:Cloudflare Worker 入标准栈,模板只定形态与基座,不写实现纪律
 
+> **补充**(2026-12-02):决定第 3 条"不新建栈 skill"已被
+> [t0017](t0017-stack-standards-as-skills.md) 取代;本决策确定的标准正文已从
+> AGENTS.md 迁至 `skills/stack-worker/`。其余各条不变;下文提到的"AGENTS.md
+> 标准栈"是当时的位置。
+>
+> **补充**(2026-12-02,`stack-worker` 2.0.0):第 1 条的"默认导出承载 RPC"与
+> 平铺目录、第 2 条的"不写实现纪律"、第 5 条的"`nodejs_compat` 默认不开",以及
+> 被否备选里的"`src/` 布局",已由 `skills/stack-worker` 2.0.0 改变,理由记在
+> 该 skill 的 CHANGELOG。按 t0017 第 6 条,栈层面此后的取舍不再记入 `t` 系列。
+
 - 日期:2026-11-09
 - 背景:模板已派生出三个 Cloudflare Worker 仓——cscheap-link(无状态公网 API +
   自托管中文参考文档)、cscheap-telegram(RPC 对内 + webhook / Bearer 接口 + Cron +

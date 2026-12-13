@@ -1,5 +1,10 @@
 # t0007:Scrapy 入标准栈,数据层复用后端标准,部署走 scrapyd 三段链路
 
+> **补充**(2026-12-02):本决策确定的标准正文已从 AGENTS.md 与
+> `.claude/skills/rawf-stack-scrapy` 迁至 `skills/stack-scrapy/`(见
+> [t0017](t0017-stack-standards-as-skills.md))。各项取舍本身不变;下文提到的
+> "AGENTS.md 标准栈""rawf-stack-scrapy"是当时的位置。
+
 - 日期:2026-07-25
 - 背景:模板技术栈只有前端两套(Next.js)与后端一套(FastAPI),没有
   爬虫栈;存量 Scrapy 项目(steammarket-spider)将按模板标准重构,
